@@ -1,0 +1,88 @@
+.panel {
+    background: #ffffff;
+    border: 1px solid #e1e1e1;
+    border-radius: 12px;
+    padding: 14px;
+
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10);
+    min-width: 0;
+}
+
+.panelHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+
+    margin-bottom: 12px;
+}
+
+.panelHeader h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.viewAll {
+    padding: 5px 10px;
+    border-radius: 8px;
+
+    background: #eeeeee;
+    color: #d92d2d;
+    text-decoration: none;
+
+    font-size: 10px;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+}
+
+.tableWrapper {
+    min-height: 270px;
+    overflow-x: auto;
+
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.10);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    font-size: 11px;
+}
+
+.table th {
+    padding: 15px 9px;
+    background: #f3f4f6;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 1px solid #dddddd;
+}
+
+.table td {
+    padding: 9px;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+.table tbody tr:hover {
+    background: #fff8f8;
+}
+
+.reviewButton {
+    display: inline-block;
+    padding: 5px 11px;
+
+    background: #e52525;
+    color: #ffffff;
+    text-decoration: none;
+
+    border-radius: 15px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.reviewButton:hover {
+    background: #bd1e1e;
+}

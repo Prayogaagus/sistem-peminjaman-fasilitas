@@ -1,0 +1,144 @@
+.sidebar {
+    width: 245px;
+    min-width: 245px;
+    min-height: 100vh;
+    background: #ffffff;
+
+    display: flex;
+    flex-direction: column;
+
+    border-right: 1px solid #e5e5e5;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.08);
+    z-index: 10;
+}
+
+.brand {
+    height: 155px;
+    min-height: 155px;
+    background: #d92d2d;
+    color: #ffffff;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 20px;
+}
+
+.logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.brandInfo h2 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.brandInfo span {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+}
+
+.sidebarBody {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    margin-top: -18px;
+    background: #ffffff;
+    border-radius: 14px 14px 0 0;
+
+    padding: 25px 12px 15px;
+}
+
+.navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.navLink {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 11px 12px;
+    border-radius: 30px;
+
+    color: #222222;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+
+    transition: 0.2s ease;
+}
+
+.navLink:hover {
+    background: #fceaea;
+    color: #d92d2d;
+}
+
+.navLink.active {
+    color: #ffffff;
+    background: #e52525;
+    box-shadow: 0 3px 7px rgba(217, 39, 39, 0.25);
+}
+
+.navIcon {
+    width: 20px;
+    text-align: center;
+    font-size: 19px;
+}
+
+.sidebarFooter {
+    margin-top: auto;
+    border-top: 1px solid #dddddd;
+    padding-top: 15px;
+}
+
+.logoutButton {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+
+    border: none;
+    background: transparent;
+    padding: 12px;
+
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logoutButton:hover {
+    color: #d92d2d;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .brandInfo h2 {
+        font-size: 18px;
+    }
+
+    .brand {
+        padding: 12px;
+    }
+}

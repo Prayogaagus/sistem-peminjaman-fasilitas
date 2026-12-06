@@ -1,0 +1,75 @@
+.panel {
+    background: #ffffff;
+    padding: 12px;
+    border: 1px solid #e1e1e1;
+    border-radius: 12px;
+
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10);
+    min-width: 0;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.header h2 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.header button {
+    border: 1px solid #eeeeee;
+    border-radius: 8px;
+    padding: 4px 8px;
+
+    background: #eeeeee;
+    color: #d92d2d;
+
+    font-size: 9px;
+    cursor: pointer;
+}
+
+.scheduleList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.scheduleItem {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.time {
+    min-width: 84px;
+    padding: 5px 6px;
+
+    background: #e52525;
+    color: #ffffff;
+
+    border-radius: 15px;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.scheduleInfo {
+    min-width: 0;
+}
+
+.scheduleInfo strong {
+    display: block;
+    font-size: 10px;
+}
+
+.scheduleInfo p {
+    margin: 2px 0 0;
+    font-size: 8px;
+    color: #777777;
+}
