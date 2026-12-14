@@ -1,0 +1,332 @@
+/* =====================================
+   POPUP OVERLAY
+===================================== */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+
+    background: rgba(0, 0, 0, 0.45);
+    overflow-y: auto;
+}
+
+/* =====================================
+   FORM CONTAINER
+===================================== */
+
+.formContainer {
+    width: 100%;
+    max-width: 480px;
+    margin: auto;
+}
+
+/* =====================================
+   FORM CARD
+===================================== */
+
+.formCard {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    width: 100%;
+    max-height: calc(100vh - 40px);
+    box-sizing: border-box;
+    padding: 26px;
+
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 16px;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.18);
+    overflow-y: auto;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.formHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 2px;
+}
+
+.formHeader h1 {
+    margin: 0 0 5px;
+
+    color: #252936;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.formHeader p {
+    margin: 0;
+
+    color: #777777;
+    font-size: 13px;
+}
+
+.closeButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+
+    border: none;
+    border-radius: 6px;
+
+    background: #f2f2f2;
+    color: #444444;
+
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+.closeButton:hover {
+    background: #e5e5e5;
+}
+
+/* =====================================
+   FORM GROUP
+===================================== */
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    min-width: 0;
+}
+
+.formGroup label,
+.statusGroup legend {
+    color: #454a52;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.formGroup input,
+.formGroup select,
+.formGroup textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    padding: 12px 14px;
+
+    border: 1px solid #bdbdbd;
+    border-radius: 11px;
+
+    background: #ffffff;
+    color: #333333;
+
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.formGroup input,
+.formGroup select {
+    min-height: 46px;
+}
+
+.formGroup input:focus,
+.formGroup select:focus,
+.formGroup textarea:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.12);
+}
+
+.formGroup textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+/* =====================================
+   DATE & TIME GRID
+===================================== */
+
+.formGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* =====================================
+   STATUS
+===================================== */
+
+.statusGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.statusGroup legend {
+    margin-bottom: 9px;
+    padding: 0;
+}
+
+.statusOption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-height: 46px;
+    box-sizing: border-box;
+    padding: 10px 13px;
+
+    border: 1px solid #c7c7c7;
+    border-radius: 11px;
+
+    color: #333333;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.statusOption input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+
+    accent-color: #e52525;
+    cursor: pointer;
+}
+
+.statusOption:has(input:checked) {
+    border-color: #e52525;
+    background: #fffafa;
+}
+
+.statusOption:has(input:checked) span {
+    font-weight: 600;
+}
+
+/* =====================================
+   FORM ACTIONS
+===================================== */
+
+.formActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+
+    margin-top: 1px;
+}
+
+.saveButton,
+.cancelButton {
+    min-height: 46px;
+    padding: 0 16px;
+
+    border-radius: 11px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.saveButton {
+    border: 1px solid #e52525;
+    background: #e52525;
+    color: #ffffff;
+}
+
+.saveButton:hover {
+    background: #bd1e1e;
+}
+
+.cancelButton {
+    border: 1px solid #bdbdbd;
+    background: #ffffff;
+    color: #292d36;
+}
+
+.cancelButton:hover {
+    background: #f5f5f5;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 600px) {
+    .overlay {
+        padding: 12px;
+    }
+
+    .formContainer {
+        max-width: 100%;
+    }
+
+    .formCard {
+        max-height: calc(100vh - 24px);
+        gap: 17px;
+        padding: 20px 16px;
+        border-radius: 14px;
+    }
+
+    .formHeader h1 {
+        font-size: 18px;
+    }
+
+    .formGrid {
+        gap: 10px;
+    }
+
+    .formGroup label,
+    .statusGroup legend {
+        font-size: 13px;
+    }
+
+    .formGroup input,
+    .formGroup select,
+    .formGroup textarea {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .statusOption {
+        font-size: 13px;
+    }
+
+    .formActions {
+        gap: 10px;
+    }
+
+    .saveButton,
+    .cancelButton {
+        padding: 0 8px;
+        font-size: 13px;
+    }
+}

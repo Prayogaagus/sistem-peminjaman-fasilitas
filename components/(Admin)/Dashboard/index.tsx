@@ -8,17 +8,23 @@ import styles from "./dashboard.module.css";
 
 export default function Dashboard() {
   return (
-    <div className={styles.dashboard}>
+    <main className={styles.dashboard}>
+      {/* Bagian statistik */}
       <StatisticsCards />
 
-      <div className={styles.contentGrid}>
-        <RecentBookings />
+      {/* Bagian konten utama */}
+      <div className={styles.dashboardContent}>
+        {/* Tabel peminjaman terbaru */}
+        <div className={styles.bookingsSection}>
+          <RecentBookings />
+        </div>
 
-        <div className={styles.sideContent}>
+        {/* Panel sebelah kanan */}
+        <div className={styles.dashboardSidebar}>
           <TodaySchedule />
           <RecentReviews />
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -1,0 +1,626 @@
+.container {
+    width: 100%;
+    min-width: 0;
+    color: #252525;
+    padding-top: 18px;
+    box-sizing: border-box;
+}
+
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 18px;
+}
+
+.pageTitle h1 {
+    margin: 0 0 4px;
+    color: #ed4b24;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.pageTitle p {
+    margin: 0;
+    color: #555;
+    font-size: 12px;
+}
+
+.headerActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid #dedede;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.searchBox {
+    display: flex;
+    align-items: center;
+    width: 195px;
+    height: 40px;
+    overflow: hidden;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    background: #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+}
+
+.searchBox input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 10px;
+    border: none;
+    outline: none;
+    font-size: 11px;
+}
+
+.searchBox button {
+    width: 32px;
+    height: 100%;
+    border: none;
+    background: #e52b2b;
+    color: #fff;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.addButton,
+.saveButton {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    border: none;
+    border-radius: 8px;
+    background: #e52b2b;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.addButton {
+    min-height: 40px;
+    padding: 0 14px;
+    white-space: nowrap;
+    font-size: 11px;
+}
+
+.addButton:hover,
+.saveButton:hover {
+    background: #c91f1f;
+}
+
+/* Area konten utama */
+
+.content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    align-items: start;
+    gap: 10px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.tableCard,
+.formCard {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid #dcdcdc;
+    border-radius: 10px;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.12);
+}
+
+/* Tabel fasilitas */
+
+.tableCard {
+    display: flex;
+    flex-direction: column;
+    min-height: 435px;
+    padding: 10px;
+}
+
+.filterContainer {
+    margin-bottom: 12px;
+}
+
+.filterContainer select {
+    min-height: 32px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 8px;
+    background: #e52b2b;
+    color: #fff;
+    font-size: 11px;
+    cursor: pointer;
+    outline: none;
+}
+
+.tableWrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tableWrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.tableWrapper th {
+    padding: 10px 7px;
+    background: #f3f3f3;
+    border-top: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    font-weight: 600;
+}
+
+.tableWrapper td {
+    padding: 11px 7px;
+    border-bottom: 1px solid #e5e5e5;
+    color: #444;
+}
+
+.activeStatus,
+.inactiveStatus {
+    display: inline-block;
+    padding: 4px 7px;
+    border-radius: 7px;
+    font-size: 9px;
+}
+
+.activeStatus {
+    color: #16803c;
+    background: #e8f7ed;
+    border: 1px solid #c8e9d2;
+}
+
+.inactiveStatus {
+    color: #d52b2b;
+    background: #fff0f0;
+    border: 1px solid #f4d0d0;
+}
+
+/* Tombol aksi tabel */
+
+.actionButtons {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.editButton,
+.deleteButton {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    padding: 0;
+    box-sizing: border-box;
+    border: 1px solid #c9c9c9;
+    border-radius: 6px;
+    background: #fff;
+    color: #222;
+    cursor: pointer;
+}
+
+/* Ikon Edit */
+
+.editButton svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* Ikon Hapus */
+
+.deleteButton svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.editButton:hover,
+.deleteButton:hover {
+    background: #f5f5f5;
+    border-color: #888;
+}
+
+/* Data kosong */
+
+.emptyState {
+    height: 100px;
+    padding: 30px !important;
+    text-align: center;
+    color: #888 !important;
+}
+
+/* Footer dan pagination */
+
+.tableFooter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    color: #777;
+    font-size: 10px;
+}
+
+.tableFooter p {
+    margin: 0;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.pagination button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #e7e7e7;
+    color: #222;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.pagination button:disabled,
+.saveButton:disabled,
+.cancelButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pagination .currentPage {
+    background: #e52b2b;
+    color: #fff;
+}
+
+/* Form tambah dan ubah fasilitas */
+
+.formCard {
+    padding: 14px;
+}
+
+.formCard h2 {
+    margin: 0 0 4px;
+    color: #222;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.formDescription {
+    margin: 0 0 14px;
+    color: #777;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    margin-bottom: 11px;
+}
+
+.formGroup label {
+    color: #252525;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.formGroup input:not([type="file"]),
+.formGroup select {
+    width: 100%;
+    height: 31px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    outline: none;
+    background: #fff;
+    font-size: 10px;
+}
+
+.formGroup input:focus,
+.formGroup select:focus {
+    border-color: #e52b2b;
+}
+
+.formRow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.uploadBox {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    height: 90px;
+    overflow: hidden;
+    border: 1px solid #bbb;
+    border-radius: 8px;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+}
+
+.uploadBox:hover {
+    border-color: #e52b2b;
+    background: #fafafa;
+}
+
+.uploadBox span {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.uploadBox strong {
+    font-size: 10px;
+}
+
+.uploadBox small {
+    color: #888;
+    font-size: 8px;
+}
+
+.fileInput {
+    display: none;
+}
+
+.imagePreview {
+    width: 100%;
+    height: 100%;
+    max-height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.formActions {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.saveButton {
+    flex: 1;
+    min-width: 0;
+    min-height: 32px;
+    padding: 0 7px;
+    font-size: 10px;
+}
+
+.cancelButton {
+    min-width: 66px;
+    padding: 0 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cancelButton:hover {
+    background: #f5f5f5;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+    .content {
+        grid-template-columns: minmax(0, 1fr) 260px;
+    }
+
+    .header {
+        align-items: flex-start;
+    }
+
+    .searchBox {
+        width: 150px;
+    }
+}
+
+@media (max-width: 800px) {
+    .header {
+        flex-direction: column;
+    }
+
+    .headerActions {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .searchBox {
+        flex: 1;
+        width: auto;
+    }
+
+    .content {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .formCard {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 480px) {
+    .pageTitle h1 {
+        font-size: 23px;
+    }
+
+    .headerActions {
+        flex-wrap: wrap;
+    }
+
+    .addButton {
+        flex: 1;
+    }
+
+    .tableCard {
+        padding: 7px;
+    }
+}
+
+/* Popup Konfirmasi */
+
+.confirmOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    animation: overlayFade 0.2s ease;
+}
+
+.confirmModal {
+    width: 100%;
+    max-width: 350px;
+    padding: 28px 24px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.18);
+    animation: modalAppear 0.25s ease;
+}
+
+.confirmIcon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    font-size: 23px;
+}
+
+.editConfirmIcon {
+    color: #2878d0;
+    background: #eaf3ff;
+}
+
+.deleteConfirmIcon {
+    color: #e52b2b;
+    background: #fff0f0;
+}
+
+.confirmModal h3 {
+    margin: 0 0 9px;
+    color: #222;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.confirmModal p {
+    margin: 0;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.confirmActions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.confirmCancel,
+.confirmButton {
+    min-width: 100px;
+    min-height: 35px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.confirmCancel {
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #444;
+}
+
+.confirmCancel:hover {
+    background: #f3f3f3;
+}
+
+.confirmEdit {
+    background: #2878d0;
+    color: #fff;
+}
+
+.confirmEdit:hover {
+    background: #1d60ad;
+}
+
+.confirmDelete {
+    background: #e52b2b;
+    color: #fff;
+}
+
+.confirmDelete:hover {
+    background: #c91f1f;
+}
+
+@keyframes overlayFade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}

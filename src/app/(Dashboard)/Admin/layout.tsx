@@ -1,7 +1,7 @@
-
 import Sidebar from "../../../../components/(Admin)/Sidebar";
 import Navbar from "../../../../components/(Admin)/Navbar";
 import styles from "./layout.module.css";
+import ConditionalNavbar from "../../../../components/(Admin)/Navbar/ConditionalNavbar";
 
 export default function AdminLayout({
   children,
@@ -12,10 +12,10 @@ export default function AdminLayout({
     <div className={styles.adminLayout}>
       <Sidebar />
 
-      <div className={styles.mainContainer}>
-        <Navbar />
+      <div className={styles.mainContent}>
+        <ConditionalNavbar />
 
-        <main className={styles.mainContent}>
+        <main className={styles.pageContent}>
           {children}
         </main>
       </div>

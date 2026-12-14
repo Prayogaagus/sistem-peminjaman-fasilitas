@@ -1,49 +1,63 @@
 
-import Link from "next/link";
-import styles from "./sidebar.module.css";
+"use client";
+
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import {
+  FaHouse,
+  FaClipboardList,
+  FaCalendarDays,
+  FaTableCells,
+  FaComments,
+} from "react-icons/fa6";
+
+import styles from "./sidebar.module.css";
 
 const menuItems = [
   {
-    label: "Dashboard",
-    href: "/admin",
-    icon: "⌂",
+    name: "Dashboard",
+    href: "/Admin",
+    icon: <FaHouse />,
   },
   {
-    label: "Kelola Fasilitas",
-    href: "/admin/KelolaFasilitas",
-    icon: "▤",
+    name: "Kelola Fasilitas",
+    href: "/Admin/KelolaFasilitas",
+    icon: <FaClipboardList />,
   },
   {
-    label: "Jadwal Fasilitas",
-    href: "/admin/JadwalFasilitas",
-    icon: "▦",
+    name: "Jadwal Fasilitas",
+    href: "/Admin/JadwalFasilitas",
+    icon: <FaCalendarDays />,
   },
   {
-    label: "Data Peminjaman",
-    href: "/admin/DataPeminjaman",
-    icon: "▧",
+    name: "Data Peminjaman",
+    href: "/Admin/DataPeminjaman",
+    icon: <FaTableCells />,
   },
   {
-    label: "Evaluasi Peminjaman",
-    href: "/admin/EvaluasiPeminjaman",
-    icon: "▣",
+    name: "Evaluasi Peminjaman",
+    href: "/Admin/EvaluasiPeminjaman",
+    icon: <FaComments />,
   },
 ];
 
 export default function Sidebar() {
+  const pathname = usePathname();
+
   return (
     <aside className={styles.sidebar}>
-          <div className={styles.brand}>
-              
+      {/* Brand / Logo */}
+      <div className={styles.brand}>
         <div className={styles.logo}>
           <Image
-          src="/assets/Logo Pemkot.png"
-         alt="Logo Pemerintah Kota Pangkal Pinang"
-         width={55}
-         height={55}
-         priority
-        />
+            src="/assets/Logo Pemkot.png"
+            alt="Logo Pemerintah Kota Pangkal Pinang"
+            width={55}
+            height={55}
+            priority
+          />
         </div>
 
         <div className={styles.brandInfo}>
@@ -52,32 +66,41 @@ export default function Sidebar() {
         </div>
       </div>
 
+      {/* Navigasi Sidebar */}
       <div className={styles.sidebarBody}>
-        <nav className={styles.navigation}>
-          {menuItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`${styles.navLink} ${
-                item.href === "/admin" ? styles.active : ""
-              }`}
-            >
-              <span className={styles.navIcon}>
-                {item.icon}
-              </span>
+        <nav className={styles.navigation} aria-label="Navigasi Admin">
+          {menuItems.map((item) => {
+            const isActive = pathname === item.href;
 
-              <span>{item.label}</span>
-            </Link>
-          ))}
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${styles.navLink} ${
+                  isActive ? styles.active : ""
+                }`}
+                aria-current={isActive ? "page" : undefined}
+              >
+                <span className={styles.navIcon} aria-hidden="true">
+                  {item.icon}
+                </span>
+
+                <span className={styles.navText}>{item.name}</span>
+              </Link>
+            );
+          })}
         </nav>
 
+        {/* Footer Sidebar */}
         <div className={styles.sidebarFooter}>
           <button
             type="button"
             className={styles.logoutButton}
           >
-            <span>⇥</span>
-            Logout
+            <span className={styles.logoutIcon} aria-hidden="true">
+              ⇥
+            </span>
+            <span>Logout</span>
           </button>
         </div>
       </div>
