@@ -1,0 +1,2 @@
+import styles from "./loading.module.css";
+export default function LoadingProfile() { return <div className={styles.page} aria-label="Memuat profil"><div className={styles.title}/><div className={styles.grid}><div className={styles.card}/><div className={styles.content}><div className={styles.stats}>{[1,2,3,4].map((item)=><div className={styles.card} key={item}/>)}</div><div className={styles.card}/><div className={styles.card}/></div></div></div>; }

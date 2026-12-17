@@ -1,0 +1,2 @@
+.shell { min-height: 60vh; background: var(--pkp-bg); }
+.loading { max-width: var(--pkp-container); margin: auto; padding: 80px 20px; color: var(--pkp-muted); }
