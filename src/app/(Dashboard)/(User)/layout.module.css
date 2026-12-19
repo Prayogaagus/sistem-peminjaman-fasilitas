@@ -1,0 +1,9 @@
+.userSite {
+  min-height: 100vh;
+  background: var(--pkp-bg);
+  color: var(--pkp-text);
+  font-family: var(--font-body), sans-serif;
+}
+
+.main { min-height: 1px; }
+.main h1, .main h2, .main h3 { font-family: var(--font-heading), sans-serif; }
