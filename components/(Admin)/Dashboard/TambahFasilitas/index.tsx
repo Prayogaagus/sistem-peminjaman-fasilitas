@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type { ChangeEvent, FormEvent } from "react";
 import styles from "./tambah.module.css";
 import { addFacility } from "../../KelolaFasilitas/StorageFasilitas";
@@ -14,6 +15,8 @@ type AddFacilityModalProps = {
 export default function AddFacilityModal({
   onClose,
 }: AddFacilityModalProps) {
+  const [mounted, setMounted] = useState(false);
+
   const [name, setName] = useState("");
   const [capacity, setCapacity] = useState("");
   const [price, setPrice] = useState("150000");
@@ -22,6 +25,30 @@ export default function AddFacilityModal({
   const [preview, setPreview] = useState("");
   const [message, setMessage] = useState("");
 
+  // Memastikan portal hanya dibuat setelah komponen berada di browser.
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Mengunci scroll halaman selama popup terbuka.
+
+useEffect(() => {
+  if (!mounted) return;
+
+  const previousBodyOverflow = document.body.style.overflow;
+  const previousHtmlOverflow = document.documentElement.style.overflow;
+
+  document.body.style.overflow = "hidden";
+  document.documentElement.style.overflow = "hidden";
+
+  return () => {
+    document.body.style.overflow = previousBodyOverflow;
+    document.documentElement.style.overflow = previousHtmlOverflow;
+  };
+}, [mounted]);
+
+
+  // Membersihkan URL preview gambar.
   useEffect(() => {
     return () => {
       if (preview.startsWith("blob:")) {
@@ -85,7 +112,9 @@ export default function AddFacilityModal({
     }
   }
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div className={styles.overlay} onClick={onClose}>
       <div
         className={styles.modal}
@@ -208,6 +237,7 @@ export default function AddFacilityModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -1,75 +1,203 @@
-.panel {
-    background: #ffffff;
-    padding: 12px;
-    border: 1px solid #e1e1e1;
-    border-radius: 12px;
+/* =====================================
+   MAIN PANEL
+===================================== */
 
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10);
+.panel {
+    width: 100%;
     min-width: 0;
+    box-sizing: border-box;
+
+    padding: 18px;
+
+    background: #ffffff;
+    border: 1px solid #e3dfdc;
+    border-radius: 15px;
+
+    box-shadow:
+        0 4px 12px rgba(40, 30, 20, 0.07),
+        0 1px 3px rgba(0, 0, 0, 0.04);
 }
+
+/* =====================================
+   HEADER
+===================================== */
 
 .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 5px;
-    margin-bottom: 10px;
+    gap: 12px;
+
+    margin-bottom: 16px;
 }
 
 .header h2 {
     margin: 0;
-    font-size: 12px;
+
+    color: #252525;
+
+    font-size: 15px;
     font-weight: 700;
 }
 
-.header button {
-    border: 1px solid #eeeeee;
+/* =====================================
+   VIEW ALL BUTTON
+===================================== */
+
+.viewAll {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 7px 12px;
+
+    background: #fff0ee;
+    color: #d92323;
+
+    border: 1px solid #f1ceca;
     border-radius: 8px;
-    padding: 4px 8px;
 
-    background: #eeeeee;
-    color: #d92d2d;
+    text-decoration: none;
+    white-space: nowrap;
 
-    font-size: 9px;
-    cursor: pointer;
+    font-size: 10px;
+    font-weight: 600;
+
+    transition: 0.2s ease;
 }
+
+.viewAll:hover {
+    background: #e52525;
+    border-color: #e52525;
+    color: #ffffff;
+}
+
+.viewAll:focus-visible {
+    outline: 3px solid rgba(229, 37, 37, 0.3);
+    outline-offset: 3px;
+}
+
+.header button:focus-visible {
+    outline: 3px solid rgba(229, 37, 37, 0.3);
+    outline-offset: 3px;
+}
+
+/* =====================================
+   SCHEDULE LIST
+===================================== */
 
 .scheduleList {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
 }
+
+/* =====================================
+   SCHEDULE ITEM
+===================================== */
 
 .scheduleItem {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: 10px;
+
+    padding: 12px;
+
+    background: #ffffff;
+    border: 1px solid #eeeeee;
+    border-radius: 10px;
+
+    transition: background 0.2s ease;
 }
 
+.scheduleItem:hover {
+    background: #fff6f5;
+}
+
+/* =====================================
+   TIME
+===================================== */
+
 .time {
-    min-width: 84px;
-    padding: 5px 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    min-width: 100px;
+    box-sizing: border-box;
+
+    padding: 6px 9px;
 
     background: #e52525;
     color: #ffffff;
 
-    border-radius: 15px;
+    border: 1px solid #d91f1f;
+    border-radius: 20px;
+
     text-align: center;
-    font-size: 9px;
+    white-space: nowrap;
+
+    font-size: 10px;
     font-weight: 600;
 }
 
+/* =====================================
+   SCHEDULE INFORMATION
+===================================== */
+
 .scheduleInfo {
     min-width: 0;
+    padding-top: 2px;
 }
 
 .scheduleInfo strong {
     display: block;
-    font-size: 10px;
+
+    color: #252525;
+
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
 }
 
 .scheduleInfo p {
-    margin: 2px 0 0;
-    font-size: 8px;
+    margin: 4px 0 0;
+
     color: #777777;
+
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 600px) {
+    .panel {
+        padding: 13px;
+    }
+
+    .header h2 {
+        font-size: 13px;
+    }
+
+    .scheduleItem {
+        padding: 10px;
+    }
+
+    .time {
+        min-width: 90px;
+        padding: 6px 7px;
+        font-size: 9px;
+    }
+
+    .scheduleInfo strong {
+        font-size: 10px;
+    }
+
+    .scheduleInfo p {
+        font-size: 9px;
+    }
 }

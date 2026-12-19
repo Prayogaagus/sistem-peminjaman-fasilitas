@@ -16,7 +16,8 @@
     padding: 20px;
     box-sizing: border-box;
 
-    background: rgba(0, 0, 0, 0.45);
+    background: rgba(25, 28, 35, 0.48);
+    backdrop-filter: blur(3px);
     overflow-y: auto;
 }
 
@@ -37,7 +38,7 @@
 .formCard {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 19px;
 
     width: 100%;
     max-height: calc(100vh - 40px);
@@ -45,10 +46,10 @@
     padding: 26px;
 
     background: #ffffff;
-    border: 1px solid #e0e0e0;
+    border: 1px solid #e2e4e8;
     border-radius: 16px;
 
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 12px 35px rgba(25, 28, 35, 0.18);
     overflow-y: auto;
 }
 
@@ -62,22 +63,25 @@
     justify-content: space-between;
     gap: 12px;
 
-    margin-bottom: 2px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #eceef1;
 }
 
 .formHeader h1 {
-    margin: 0 0 5px;
+    margin: 0 0 6px;
 
     color: #252936;
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 700;
+    letter-spacing: -0.4px;
 }
 
 .formHeader p {
     margin: 0;
 
-    color: #777777;
-    font-size: 13px;
+    color: #777e89;
+    font-size: 12px;
+    line-height: 1.5;
 }
 
 .closeButton {
@@ -85,25 +89,27 @@
     align-items: center;
     justify-content: center;
 
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     flex-shrink: 0;
 
-    border: none;
-    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
 
-    background: #f2f2f2;
-    color: #444444;
+    background: #f7f7f8;
+    color: #626873;
 
-    font-size: 24px;
+    font-size: 23px;
     line-height: 1;
     cursor: pointer;
 
-    transition: background 0.2s ease;
+    transition: 0.2s ease;
 }
 
 .closeButton:hover {
-    background: #e5e5e5;
+    border-color: #e52525;
+    background: #fff0ee;
+    color: #e52525;
 }
 
 /* =====================================
@@ -120,8 +126,8 @@
 
 .formGroup label,
 .statusGroup legend {
-    color: #454a52;
-    font-size: 14px;
+    color: #343944;
+    font-size: 13px;
     font-weight: 600;
 }
 
@@ -131,17 +137,16 @@
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
+    padding: 11px 13px;
 
-    padding: 12px 14px;
-
-    border: 1px solid #bdbdbd;
-    border-radius: 11px;
+    border: 1px solid #d5d9df;
+    border-radius: 9px;
 
     background: #ffffff;
-    color: #333333;
+    color: #333944;
 
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     outline: none;
 
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -149,19 +154,36 @@
 
 .formGroup input,
 .formGroup select {
-    min-height: 46px;
+    min-height: 43px;
+}
+
+.formGroup input:hover,
+.formGroup select:hover,
+.formGroup textarea:hover {
+    border-color: #aeb4bd;
 }
 
 .formGroup input:focus,
 .formGroup select:focus,
 .formGroup textarea:focus {
-    border-color: #3498db;
-    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.12);
+    border-color: #e52525;
+    box-shadow: 0 0 0 3px rgba(229, 37, 37, 0.09);
+}
+
+.formGroup input:focus-visible,
+.formGroup select:focus-visible,
+.formGroup textarea:focus-visible {
+    outline: none;
 }
 
 .formGroup textarea {
-    min-height: 110px;
+    min-height: 105px;
     resize: vertical;
+    line-height: 1.5;
+}
+
+.formGroup textarea::placeholder {
+    color: #a0a5ae;
 }
 
 /* =====================================
@@ -171,7 +193,7 @@
 .formGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
+    gap: 15px;
 }
 
 /* =====================================
@@ -181,7 +203,7 @@
 .statusGroup {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 9px;
 
     min-width: 0;
     margin: 0;
@@ -199,22 +221,31 @@
     align-items: center;
     gap: 10px;
 
-    min-height: 46px;
+    min-height: 44px;
     box-sizing: border-box;
     padding: 10px 13px;
 
-    border: 1px solid #c7c7c7;
-    border-radius: 11px;
+    border: 1px solid #d9dde3;
+    border-radius: 9px;
 
-    color: #333333;
-    font-size: 14px;
+    background: #ffffff;
+    color: #454b56;
+    font-size: 13px;
+
     cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.statusOption:hover {
+    border-color: #e5a5a0;
+    background: #fffafa;
 }
 
 .statusOption input {
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     margin: 0;
+    flex-shrink: 0;
 
     accent-color: #e52525;
     cursor: pointer;
@@ -222,7 +253,8 @@
 
 .statusOption:has(input:checked) {
     border-color: #e52525;
-    background: #fffafa;
+    background: #fff5f3;
+    color: #c82020;
 }
 
 .statusOption:has(input:checked) span {
@@ -236,44 +268,57 @@
 .formActions {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    gap: 12px;
 
-    margin-top: 1px;
+    padding-top: 16px;
+    border-top: 1px solid #eceef1;
 }
 
 .saveButton,
 .cancelButton {
-    min-height: 46px;
+    min-height: 43px;
     padding: 0 16px;
 
-    border-radius: 11px;
+    border-radius: 9px;
 
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
 
-    transition: background 0.2s ease, border-color 0.2s ease;
+    transition: 0.2s ease;
 }
 
 .saveButton {
     border: 1px solid #e52525;
     background: #e52525;
     color: #ffffff;
+
+    box-shadow: 0 3px 8px rgba(229, 37, 37, 0.15);
 }
 
 .saveButton:hover {
-    background: #bd1e1e;
+    border-color: #c51d1d;
+    background: #c51d1d;
+    box-shadow: 0 4px 10px rgba(229, 37, 37, 0.22);
 }
 
 .cancelButton {
-    border: 1px solid #bdbdbd;
+    border: 1px solid #d5d9df;
     background: #ffffff;
-    color: #292d36;
+    color: #454b56;
 }
 
 .cancelButton:hover {
-    background: #f5f5f5;
+    border-color: #aeb4bd;
+    background: #f5f6f8;
+}
+
+.saveButton:focus-visible,
+.cancelButton:focus-visible,
+.closeButton:focus-visible {
+    outline: 3px solid rgba(229, 37, 37, 0.2);
+    outline-offset: 2px;
 }
 
 /* =====================================
@@ -291,13 +336,13 @@
 
     .formCard {
         max-height: calc(100vh - 24px);
-        gap: 17px;
+        gap: 16px;
         padding: 20px 16px;
         border-radius: 14px;
     }
 
     .formHeader h1 {
-        font-size: 18px;
+        font-size: 19px;
     }
 
     .formGrid {
@@ -306,18 +351,19 @@
 
     .formGroup label,
     .statusGroup legend {
-        font-size: 13px;
+        font-size: 12px;
     }
 
     .formGroup input,
     .formGroup select,
     .formGroup textarea {
         padding: 10px;
-        font-size: 13px;
+        font-size: 12px;
     }
 
     .statusOption {
-        font-size: 13px;
+        min-height: 42px;
+        font-size: 12px;
     }
 
     .formActions {
@@ -327,6 +373,6 @@
     .saveButton,
     .cancelButton {
         padding: 0 8px;
-        font-size: 13px;
+        font-size: 12px;
     }
 }

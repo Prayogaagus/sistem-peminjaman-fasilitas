@@ -1,30 +1,52 @@
 .adminLayout {
-    display: flex;
+    width: 100%;
     min-height: 100vh;
-    background: #e9ebef;
+    box-sizing: border-box;
+
+    padding: 0;
+
+    background: #faf7f4;
 }
 
-.mainContainer {
-    flex: 1;
+.mainContent {
+    width: 100%;
+    min-height: 100vh;
     min-width: 0;
 
     display: flex;
     flex-direction: column;
-    gap: 16px;
 
-    padding: 24px 28px;
-}
+    padding: 16px 5.5% 32px;
 
-.mainContent {
-    flex: 1;
-    min-width: 0;
-    padding: 15 15px;
     box-sizing: border-box;
+
+    background: #faf7f4;
 }
 
-@media (max-width: 768px) {
-    .mainContainer {
-        padding: 14px;
-        gap: 12px;
+.pageContent {
+    width: 100%;
+    max-width: 1440px;
+    min-width: 0;
+
+    flex: 1;
+    margin: 0 auto;
+}
+
+
+@media (max-width: 900px) {
+    .mainContent {
+        padding: 14px 24px 28px;
+    }
+}
+
+
+@media (max-width: 600px) {
+    .adminLayout {
+        padding: 0;
+    }
+
+    .mainContent {
+        min-height: 100vh;
+        padding: 12px 14px 24px;
     }
 }

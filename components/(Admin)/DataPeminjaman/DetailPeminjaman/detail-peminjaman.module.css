@@ -1,0 +1,627 @@
+.page {
+    width: 100%;
+    min-height: calc(100vh - 40px);
+    box-sizing: border-box;
+    padding: 22px 16px 35px;
+    background: #faf8f5;
+    color: #292522;
+}
+
+.pageContent {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+/* BACK BUTTON */
+
+.backButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 32px;
+    margin-bottom: 17px;
+    padding: 0 13px;
+    border: 1px solid #eeeae6;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #514b45;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.backButton:hover {
+    border-color: #e52525;
+    background: #fff5f3;
+    color: #d92323;
+}
+
+.backButton svg {
+    font-size: 10px;
+}
+
+/* PAGE HEADER */
+
+.pageHeader {
+    margin-bottom: 20px;
+}
+
+.eyebrow {
+    display: block;
+    margin-bottom: 6px;
+    color: #d92c2c;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.pageHeader h1 {
+    margin: 0 0 5px;
+    color: #282421;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.pageHeader p {
+    margin: 0;
+    color: #77716c;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* MAIN DETAIL CARD */
+
+.detailCard {
+    width: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
+    border: 1px solid #efedea;
+    border-radius: 17px;
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(45, 35, 25, 0.06);
+}
+
+/* CARD HEADER */
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 21px 25px;
+    border-bottom: 1px solid #eeece9;
+}
+
+.bookingCode,
+.statusWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.bookingCode>span,
+.statusWrapper>span:first-child {
+    color: #89827b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.bookingCode h2 {
+    margin: 0;
+    color: #292522;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.statusWrapper {
+    align-items: flex-end;
+}
+
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 76px;
+    min-height: 25px;
+    box-sizing: border-box;
+    padding: 4px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.statusWaiting {
+    background: #fff4d9;
+    color: #a87818;
+}
+
+.statusApproved {
+    background: #e5f5eb;
+    color: #26834d;
+}
+
+.statusRejected {
+    background: #fde9e8;
+    color: #c53c36;
+}
+
+.statusCompleted {
+    background: #e8f0fc;
+    color: #3475bd;
+}
+
+/* DETAIL LAYOUT */
+
+.detailLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
+    align-items: start;
+    gap: 20px;
+    padding: 22px;
+}
+
+.leftColumn,
+.rightColumn {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    min-width: 0;
+}
+
+/* INFORMATION CARD */
+
+.infoCard {
+    min-width: 0;
+    padding: 19px;
+    border: 1px solid #efedea;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.sectionHeading {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-bottom: 20px;
+}
+
+.sectionNumber {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: #fff0eb;
+    color: #df3c27;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.sectionHeading h3 {
+    margin: 1px 0 4px;
+    color: #302b27;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.sectionHeading p {
+    margin: 0;
+    color: #96908a;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.infoGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 22px;
+    row-gap: 18px;
+}
+
+.infoItem {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.infoItem>span {
+    color: #89827b;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.infoItem>strong {
+    overflow-wrap: anywhere;
+    color: #302b27;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.fullWidth {
+    grid-column: 1 / -1;
+}
+
+.description {
+    font-weight: 500 !important;
+    line-height: 1.7 !important;
+}
+
+.iconValue {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.iconValue svg {
+    flex: 0 0 auto;
+    color: #d94a3c;
+    font-size: 11px;
+}
+
+/* SCHEDULE */
+
+.scheduleBox {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.scheduleItem {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #f0ece7;
+    border-radius: 9px;
+    background: #faf8f5;
+}
+
+.scheduleItem>svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: #df4938;
+    font-size: 13px;
+}
+
+.scheduleItem div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.scheduleItem span {
+    color: #89827b;
+    font-size: 10px;
+}
+
+.scheduleItem strong {
+    overflow-wrap: anywhere;
+    color: #302b27;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* FACILITY CARD */
+
+.facilityCard {
+    overflow: hidden;
+    border: 1px solid #efedea;
+    border-radius: 13px;
+    background: #ffffff;
+    box-shadow: 0 4px 14px rgba(45, 35, 25, 0.04);
+}
+
+.facilityImage {
+    height: 175px;
+    margin: 10px 10px 0;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #eee6dc;
+}
+
+.facilityImage img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.imagePlaceholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+    color: #93877a;
+}
+
+.imagePlaceholder span {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.imagePlaceholder small {
+    font-size: 10px;
+}
+
+.facilityContent {
+    padding: 17px;
+}
+
+.facilityLabel {
+    display: block;
+    margin-bottom: 7px;
+    color: #d94a3c;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.facilityContent h3 {
+    margin: 0 0 7px;
+    color: #302b27;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.facilityLocation {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 0;
+    color: #817a73;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.facilityLocation svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: #d94a3c;
+}
+
+.facilityCapacity {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 17px;
+}
+
+.facilityCapacity span,
+.facilityMeta span {
+    color: #89827b;
+    font-size: 10px;
+}
+
+.facilityCapacity strong,
+.facilityMeta strong {
+    color: #302b27;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.facilityDivider {
+    height: 1px;
+    margin: 16px 0;
+    background: #efedea;
+}
+
+.facilityContent h4 {
+    margin: 0 0 11px;
+    color: #302b27;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.amenities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.amenities span {
+    padding: 6px 9px;
+    border: 1px solid #eeeae5;
+    border-radius: 20px;
+    background: #faf8f5;
+    color: #625c55;
+    font-size: 9px;
+    font-weight: 500;
+}
+
+.facilityMeta {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.facilityMeta strong {
+    text-align: right;
+}
+
+/* COST CARD */
+
+.costCard {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 17px;
+    border: 1px solid #f4d9d2;
+    border-radius: 12px;
+    background: #fff5f1;
+}
+
+.costCard>span {
+    color: #8b756d;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.costCard>strong {
+    color: #df3c27;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.costCard>small {
+    color: #95847d;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+/* BOTTOM SECTION */
+
+.bottomSection {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+    padding: 0 22px 22px;
+}
+
+.bottomCard {
+    min-width: 0;
+    padding: 19px;
+    border: 1px solid #efedea;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.documentList {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.documentItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px;
+    border: 1px solid #efedea;
+    border-radius: 8px;
+    background: #faf8f5;
+    color: #514b45;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.documentItem svg {
+    flex: 0 0 auto;
+    color: #d94a3c;
+    font-size: 14px;
+}
+
+.emptyText {
+    margin: 0;
+    color: #96908a;
+    font-size: 10px;
+}
+
+.adminInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* ACCESSIBILITY */
+
+.backButton:focus-visible {
+    outline: 2px solid #e52525;
+    outline-offset: 3px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .detailLayout {
+        grid-template-columns: minmax(0, 1fr) minmax(250px, 0.8fr);
+        gap: 14px;
+        padding: 17px;
+    }
+
+    .infoCard {
+        padding: 15px;
+    }
+
+    .bottomSection {
+        padding-right: 17px;
+        padding-left: 17px;
+    }
+}
+
+@media (max-width: 700px) {
+    .page {
+        padding: 18px 12px 25px;
+    }
+
+    .pageHeader h1 {
+        font-size: 23px;
+    }
+
+    .detailLayout {
+        grid-template-columns: 1fr;
+    }
+
+    .bottomSection {
+        grid-template-columns: 1fr;
+    }
+
+    .facilityImage {
+        height: 200px;
+    }
+}
+
+@media (max-width: 480px) {
+    .cardHeader {
+        padding: 17px 16px;
+    }
+
+    .bookingCode h2 {
+        font-size: 20px;
+    }
+
+    .detailLayout {
+        padding: 12px;
+    }
+
+    .infoGrid {
+        grid-template-columns: 1fr;
+        row-gap: 15px;
+    }
+
+    .fullWidth {
+        grid-column: auto;
+    }
+
+    .scheduleBox {
+        grid-template-columns: 1fr;
+    }
+
+    .bottomSection {
+        padding: 0 12px 12px;
+    }
+
+    .bottomCard {
+        padding: 15px;
+    }
+}
