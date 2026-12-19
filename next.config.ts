@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Auth Server Actions receive passwords in FormData.
+  logging: { serverFunctions: false },
   experimental: {
     agentFeedback: true,
   },

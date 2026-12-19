@@ -13,7 +13,7 @@ function strukDTO(s: Prisma.StrukGetPayload<{ select: typeof strukSelect }>) {
 }
 export async function getPeminjamanPengguna(status?: Status): Promise<ProfileBooking[]> {
   const user = await getPenggunaSaatIni();
-  if (!user) return [];
+  if (user?.role !== "peminjam") return [];
   const rows = await prisma.peminjaman.findMany({ where: { penggunaId: Number(user.id), status },
     orderBy: [{ submittedAt: "desc" }, { id: "desc" }], select: {
       id: true, kode: true, namaPeminjam: true, instansi: true, namaAcara: true, deskripsiAcara: true,
@@ -34,27 +34,27 @@ export async function getPeminjamanPengguna(status?: Status): Promise<ProfileBoo
 }
 export async function getStatistikPengguna() {
   const user = await getPenggunaSaatIni();
-  const rows = user ? await prisma.peminjaman.groupBy({ by: ["status"], where: { penggunaId: Number(user.id) }, _count: true }) : [];
+  const rows = user?.role === "peminjam" ? await prisma.peminjaman.groupBy({ by: ["status"], where: { penggunaId: Number(user.id) }, _count: true }) : [];
   const count = (status: Status) => rows.find(row => row.status === status)?._count ?? 0;
   return { total: rows.reduce((n,x) => n+x._count,0), menunggu: count("menunggu"), aktif: count("berlangsung")+count("disetujui"), selesai: count("selesai") };
 }
 export async function getJadwalMendatang() {
   const user = await getPenggunaSaatIni();
-  if (!user) return [];
+  if (user?.role !== "peminjam") return [];
   const rows = await prisma.peminjaman.findMany({ where: { penggunaId: Number(user.id), status: "disetujui", tanggal: { gte: new Date(hariIniWIB()) } },
     select: { id: true }, orderBy: [{ tanggal: "asc" }, { jamMulai: "asc" }, { id: "asc" }], take: 5 });
   return rows.map(x => String(x.id));
 }
 export async function getStruk(peminjamanId: number) {
   const user = await getPenggunaSaatIni();
-  if (!user) return null;
+  if (user?.role !== "peminjam") return null;
   const row = await prisma.struk.findFirst({ where: { peminjamanId, peminjaman: { penggunaId: Number(user.id) } }, select: strukSelect });
   return row && strukDTO(row);
 }
 
 export async function createPeminjaman(input: unknown): Promise<PengajuanResult> {
   const user = await getPenggunaSaatIni();
-  if (!user) return { ok: false, reason: "validation", message: "Silakan masuk sebagai peminjam." };
+  if (user?.role !== "peminjam") return { ok: false, reason: "validation", message: "Silakan masuk sebagai peminjam." };
   return buatPeminjamanUntukPeminjam(Number(user.id), input);
 }
 
