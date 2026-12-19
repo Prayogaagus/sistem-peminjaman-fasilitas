@@ -1,0 +1,30 @@
+.section { border: 1px solid var(--pkp-border); border-radius: var(--pkp-r-panel); background: var(--pkp-surface); padding: 40px; }
+.heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.heading h2 { margin: 0 0 4px; color: var(--pkp-ink); font-family: var(--font-heading), sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; }
+.heading p { margin: 0; color: var(--pkp-muted); font-size: 14px; }
+.heading > a { min-height: 40px; padding: 10px 18px; font-size: 13px; }
+.summary { display: flex; align-items: center; gap: 48px; margin-top: 24px; }
+.score { display: flex; flex: 0 0 auto; flex-direction: column; gap: 6px; }
+.score > strong { color: var(--pkp-ink); font-family: var(--font-heading), sans-serif; font-size: 56px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+.scoreStars { display: flex; align-items: center; gap: 2px; }
+.filledStar { fill: var(--pkp-star); color: var(--pkp-star); }
+.emptyStar { fill: transparent; color: var(--pkp-border-strong); }
+.score small { color: var(--pkp-muted); font-size: 13px; }
+.distribution { display: flex; width: min(100%, 420px); flex-direction: column; gap: 8px; }
+.ratingRow { display: grid; grid-template-columns: 12px minmax(0, 280px) 24px; align-items: center; gap: 12px; color: var(--pkp-muted); font-size: 13px; }
+.ratingRow > span:first-child { font-weight: 500; }
+.ratingRow > span:last-child { text-align: right; }
+.bar { height: 8px; overflow: hidden; border-radius: var(--pkp-r-input); background: var(--pkp-booked-bg); }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--pkp-orange); }
+.reviewToolbar { display: flex; align-items: center; gap: 16px; margin: 24px 0 16px; }
+.reviewToolbar h3 { flex: 0 0 auto; margin: 0; color: var(--pkp-ink); font-size: 14px; font-weight: 600; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { display: inline-flex; min-height: 32px; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--pkp-border-strong); border-radius: var(--pkp-r-pill); background: var(--pkp-surface); padding: 6px 12px; color: var(--pkp-text); font: 500 12px/1 var(--font-body), sans-serif; cursor: pointer; }
+.filters button svg { color: var(--pkp-star); fill: var(--pkp-star); }
+.filters .activeFilter { border-color: var(--pkp-ink); background: var(--pkp-ink); color: var(--pkp-surface); }
+.filters button:focus-visible { outline: 2px solid var(--pkp-orange); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.empty { grid-column: 1 / -1; margin: 0; color: var(--pkp-muted); font-size: 13px; }
+
+@media (max-width: 1023px) { .section { padding: 32px; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .summary { gap: 32px; } }
+@media (max-width: 639px) { .section { padding: 24px 20px; } .heading { flex-direction: column; gap: 16px; } .heading h2 { font-size: 22px; } .heading > a { width: 100%; } .summary { align-items: flex-start; gap: 24px; } .score > strong { font-size: 46px; } .ratingRow { grid-template-columns: 12px minmax(0, 1fr) 22px; gap: 6px; font-size: 11px; } .reviewToolbar { align-items: flex-start; flex-direction: column; } .filters { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; padding-bottom: 4px; } .filters button { flex: 0 0 auto; min-height: 38px; } .grid { grid-template-columns: 1fr; } }

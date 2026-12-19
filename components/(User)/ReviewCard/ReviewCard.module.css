@@ -1,0 +1,10 @@
+.card { display: flex; min-width: 0; flex-direction: column; gap: 10px; border-radius: var(--pkp-r-card); background: var(--pkp-bg); padding: 20px; }
+.header { display: flex; align-items: center; gap: 10px; }
+.avatar { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 50%; background: var(--pkp-orange-soft); color: var(--pkp-orange-dark); font-size: 12px; font-weight: 700; }
+.identity { min-width: 0; }
+.identity h3 { overflow: hidden; margin: 0 0 3px; color: var(--pkp-ink); font-family: var(--font-heading), sans-serif; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.identity p { margin: 0; color: var(--pkp-muted); font-size: 11px; }
+.stars { display: flex; align-items: center; gap: 2px; }
+.filledStar { fill: var(--pkp-star); color: var(--pkp-star); }
+.emptyStar { fill: transparent; color: var(--pkp-border-strong); }
+.comment { margin: 0; color: var(--pkp-muted); font-size: 12px; line-height: 1.55; }
