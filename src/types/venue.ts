@@ -68,4 +68,3 @@ export type PengajuanInput = {
 export type PengajuanResult =
   | { ok: true; kode: string; total_biaya: string }
   | { ok: false; reason: "validation" | "conflict"; message: string; errors?: Record<string, string> };
-
