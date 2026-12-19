@@ -412,3 +412,12 @@ model PengaturanSitus {                                    // key-value konfigur
 
   @@map("pengaturan_situs")
 }
+
+model PercobaanMasuk {
+  kunci       String   @id @db.VarChar(64)
+  jumlah      Int
+  berakhirPada DateTime @map("berakhir_pada") @db.Timestamptz(3)
+
+  @@index([berakhirPada])
+  @@map("percobaan_masuk")
+}

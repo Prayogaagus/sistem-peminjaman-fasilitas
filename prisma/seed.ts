@@ -75,6 +75,7 @@ async function katalog(tx: Tx, createdBy: number) {
 
 async function seed(tx: Tx, passwordHash: string) {
   const users = [];
+  // The second borrower owns existing booking fixtures.
   for (const login of ["admin", "peminjam1", "peminjam2"]) {
     const email = `${login}@example.test`;
     users.push(await tx.pengguna.upsert({
@@ -150,7 +151,7 @@ async function seed(tx: Tx, passwordHash: string) {
 }
 
 async function main() {
-  const passwordHash = await bcrypt.hash(z.string().min(8).parse(process.env.SEED_DEMO_PASSWORD), 12);
+  const passwordHash = await bcrypt.hash(z.string().min(8).refine(value => Buffer.byteLength(value) <= 72).parse(process.env.SEED_DEMO_PASSWORD), 12);
   await prisma.$transaction(tx => seed(tx, passwordHash), { isolationLevel: "Serializable", timeout: 60000 });
   console.log("Seed lokal PKPVenue berhasil.");
 }
