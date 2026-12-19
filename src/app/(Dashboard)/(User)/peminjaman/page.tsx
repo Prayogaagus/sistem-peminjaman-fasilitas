@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getPeminjamanPengguna } from "@/lib/data/peminjaman";
 import { getPengaturan } from "@/lib/data/pengaturan";
 import { redirect } from "next/navigation";
@@ -7,7 +8,11 @@ import styles from "./page.module.css";
 
 type PageProps = { searchParams: Promise<{ status?: string; kode?: string }> };
 
-export default async function PeminjamanPage({ searchParams }: PageProps) {
+export default function PeminjamanPage(props: PageProps) {
+  return <Suspense fallback={<p role="status">Memuat konfirmasi…</p>}><KonfirmasiPeminjaman {...props} /></Suspense>;
+}
+
+async function KonfirmasiPeminjaman({ searchParams }: PageProps) {
   const query = await searchParams;
   if (query.status !== "terkirim" || !query.kode) redirect("/profil");
 

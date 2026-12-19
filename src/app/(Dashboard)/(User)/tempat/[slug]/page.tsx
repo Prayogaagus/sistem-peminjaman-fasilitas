@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,7 +15,11 @@ import styles from "./page.module.css";
 
 
 type PageProps = { params: Promise<{ slug: string }> };
-export default async function DetailFasilitasPage({ params }: PageProps) {
+export default function DetailFasilitasPage(props: PageProps) {
+  return <Suspense fallback={<p role="status">Memuat detail fasilitas…</p>}><DetailFasilitas {...props} /></Suspense>;
+}
+
+async function DetailFasilitas({ params }: PageProps) {
   await connection();
   const { slug } = await params;
   const [detail, settings] = await Promise.all([getFasilitasBySlug(slug), getPengaturan()]);
