@@ -15,6 +15,69 @@ body {
   color: #222222;
 }
 
+:root {
+  /* Brand */
+  --pkp-orange: #E8470F;
+  --pkp-orange-text: #C2410C;
+  --pkp-orange-dark: #9A3412;
+  --pkp-orange-soft: #FFF3EC;
+  --pkp-peach: #FFC9AE;
+  --pkp-peach-light: #F4B89E;
+
+  /* Netral hangat */
+  --pkp-ink: #1C1410;
+  --pkp-text: #3B2A20;
+  --pkp-muted: #6B5A4E;
+  --pkp-subtle: #8A786B;
+  --pkp-bg: #FBF7F2;
+  --pkp-surface: #FFFFFF;
+  --pkp-border: #F0E7DE;
+  --pkp-border-strong: #E7DCD1;
+  --pkp-image-placeholder: #EADFD3;
+
+  /* Footer */
+  --pkp-footer-bg: #F4EBE2;
+  --pkp-footer-border: #E9DCCF;
+
+  /* Slot jam / kalender */
+  --pkp-booked-bg: #F3EEE9;
+  --pkp-booked-text: #A8998D;
+  --pkp-star: #F59E0B;
+
+  /* Status */
+  --pkp-st-berlangsung-bg: #FFEDD5;
+  --pkp-st-berlangsung-fg: #9A3412;
+  --pkp-st-disetujui-bg: #DBEAFE;
+  --pkp-st-disetujui-fg: #1E40AF;
+  --pkp-st-menunggu-bg: #FEF3C7;
+  --pkp-st-menunggu-fg: #92400E;
+  --pkp-st-selesai-bg: #DCFCE7;
+  --pkp-st-selesai-fg: #166534;
+  --pkp-st-dibatalkan-bg: #F1F5F9;
+  --pkp-st-dibatalkan-fg: #334155;
+  --pkp-st-ditolak-bg: #FEE2E2;
+  --pkp-st-ditolak-fg: #991B1B;
+  --pkp-online: #16A34A;
+  --pkp-online-bg: #F0FDF4;
+
+  /* Radius */
+  --pkp-r-input: 12px;
+  --pkp-r-card: 20px;
+  --pkp-r-panel: 24px;
+  --pkp-r-media: 28px;
+  --pkp-r-modal: 28px;
+  --pkp-r-pill: 999px;
+
+  /* Shadow */
+  --pkp-shadow: 0 1px 2px rgba(60, 30, 10, .05), 0 12px 32px rgba(60, 30, 10, .07);
+  --pkp-shadow-hover: 0 2px 8px rgba(60, 30, 10, .08), 0 16px 36px rgba(60, 30, 10, .1);
+  --pkp-shadow-modal: 0 24px 64px rgba(0, 0, 0, .22);
+
+  /* Layout */
+  --pkp-container: 1200px;
+  --pkp-gutter: 120px;
+}
+
 button,
 input {
   font: inherit;
