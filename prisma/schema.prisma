@@ -1,0 +1,414 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+enum Role {
+  peminjam
+  admin
+  @@map("user_role")
+}
+
+enum StatusFasilitas {
+  aktif
+  nonaktif
+  perawatan
+  @@map("status_fasilitas")
+}
+
+enum StatusPeminjaman {
+  menunggu
+  disetujui
+  berlangsung
+  selesai
+  ditolak
+  dibatalkan
+  @@map("status_peminjaman")
+}
+
+enum StatusPercakapan {
+  terbuka
+  ditutup
+  @@map("status_percakapan")
+}
+
+// ========================== PENGGUNA ==========================
+
+model Pengguna {
+  id            Int      @id @default(autoincrement())
+  namaLengkap   String   @map("nama_lengkap") @db.VarChar(120)
+  email         String   @unique @db.VarChar(160)
+  passwordHash  String   @map("password_hash") @db.VarChar(255)
+  noHp          String?  @map("no_hp") @db.VarChar(20)
+  instansi      String?  @db.VarChar(160)                  // "Diskominfo Kota Pangkalpinang"
+  avatarUrl     String?  @map("avatar_url") @db.VarChar(500)
+  role          Role     @default(peminjam)
+  isVerified    Boolean  @default(false) @map("is_verified")   // badge "Akun terverifikasi"
+  isActive      Boolean  @default(true)  @map("is_active")
+  lastLoginAt   DateTime? @map("last_login_at") @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  passwordResetTokens PasswordResetToken[]
+  fasilitasDibuat     Fasilitas[]           @relation("FasilitasCreatedBy")
+  jadwalDitutup       JadwalDitutup[]       @relation("JadwalCreatedBy")
+  peminjaman          Peminjaman[]          @relation("PeminjamanPengguna")
+  peminjamanDiproses  Peminjaman[]          @relation("PeminjamanProcessedBy")
+  logStatus           LogStatusPeminjaman[]
+  ulasan              Ulasan[]
+  percakapan          Percakapan[]          @relation("PercakapanPengguna")
+  percakapanDitangani Percakapan[]          @relation("PercakapanHandledBy")
+  pesan               PesanPercakapan[]
+
+  @@index([role])
+  @@map("pengguna")
+}
+
+model PasswordResetToken {                                 // opsional (lupa kata sandi)
+  id         Int       @id @default(autoincrement())
+  penggunaId Int       @map("pengguna_id")
+  tokenHash  String    @unique @map("token_hash") @db.Char(64)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt     DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  pengguna Pengguna @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_token")
+}
+
+// ======================= KATALOG FASILITAS =====================
+
+model KategoriFasilitas {
+  id   Int    @id @default(autoincrement())
+  nama String @db.VarChar(80)                              // "Wisata pantai", "Gedung & Aula", "Taman"
+  slug String @unique @db.VarChar(100)
+
+  fasilitas Fasilitas[]
+
+  @@map("kategori_fasilitas")
+}
+
+model Fasilitas {
+  id                 Int             @id @default(autoincrement())
+  kategoriFasilitasId Int            @map("kategori_fasilitas_id")
+  nama               String          @db.VarChar(160)       // "Taman Wilhelmina", "Pantai Pasir Padi"
+  slug               String          @unique @db.VarChar(180)
+  labelLokasi        String?         @map("label_lokasi") @db.VarChar(120)  // "Taman Sari" (label kecil di kartu)
+  deskripsi          String?         @db.Text
+  alamat             String          @db.VarChar(300)
+  kecamatan          String?         @db.VarChar(80)
+  kelurahan          String?         @db.VarChar(80)
+  latitude           Decimal?        @db.Decimal(10, 7)
+  longitude          Decimal?        @db.Decimal(10, 7)
+  kapasitas          Int                                    // "200 tamu" & batas peserta
+  hargaPerJam        Int             @map("harga_per_jam")  // 250000
+  ratingAvg          Decimal         @default(0) @map("rating_avg") @db.Decimal(2, 1)  // cache dari ulasan
+  reviewCount        Int             @default(0) @map("review_count")                  // cache dari ulasan
+  status             StatusFasilitas @default(aktif)
+  createdBy          Int?            @map("created_by")
+  createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // Kolom pencarian teks: dibuat sebagai GENERATED lewat SQL migrasi (lihat bagian 6).
+  searchVector Unsupported("tsvector")? @default(dbgenerated()) @map("search_vector")
+
+  kategori       KategoriFasilitas @relation(fields: [kategoriFasilitasId], references: [id])
+  pembuat        Pengguna?         @relation("FasilitasCreatedBy", fields: [createdBy], references: [id], onDelete: SetNull)
+  foto           FotoFasilitas[]
+  sarana         FasilitasSarana[]
+  aturan         AturanFasilitas[]
+  jamOperasional JamOperasional[]
+  jadwalDitutup  JadwalDitutup[]
+  peminjaman     Peminjaman[]
+  slot           SlotPeminjaman[]
+  ulasan         Ulasan[]
+
+  @@index([kategoriFasilitasId, status])
+  @@index([status])
+  @@index([searchVector], type: Gin)
+  @@index([nama(ops: raw("gin_trgm_ops"))], type: Gin)     // pencarian toleran salah ketik (pg_trgm)
+  @@map("fasilitas")
+}
+
+model FotoFasilitas {
+  id          Int     @id @default(autoincrement())
+  fasilitasId Int     @map("fasilitas_id")
+  url         String  @db.VarChar(500)
+  altText     String? @map("alt_text") @db.VarChar(200)
+  sortOrder   Int     @default(0) @map("sort_order") @db.SmallInt
+  isCover     Boolean @default(false) @map("is_cover")     // foto utama di kartu & galeri
+
+  fasilitas Fasilitas @relation(fields: [fasilitasId], references: [id], onDelete: Cascade)
+
+  @@index([fasilitasId, sortOrder])
+  @@map("foto_fasilitas")
+}
+
+model Sarana {                                             // master: Parkir luas, Toilet, Panggung, ...
+  id   Int     @id @default(autoincrement())
+  nama String  @unique @db.VarChar(80)
+  icon String? @db.VarChar(40)
+
+  fasilitas FasilitasSarana[]
+
+  @@map("sarana")
+}
+
+model FasilitasSarana {
+  fasilitasId Int @map("fasilitas_id")
+  saranaId    Int @map("sarana_id")
+
+  fasilitas Fasilitas @relation(fields: [fasilitasId], references: [id], onDelete: Cascade)
+  sarana    Sarana    @relation(fields: [saranaId], references: [id], onDelete: Cascade)
+
+  @@id([fasilitasId, saranaId])
+  @@map("fasilitas_sarana")
+}
+
+model AturanFasilitas {                                    // "Ketentuan Sewa"
+  id          Int    @id @default(autoincrement())
+  fasilitasId Int    @map("fasilitas_id")
+  sortOrder   Int    @default(1) @map("sort_order") @db.SmallInt
+  isi         String @db.VarChar(300)
+
+  fasilitas Fasilitas @relation(fields: [fasilitasId], references: [id], onDelete: Cascade)
+
+  @@index([fasilitasId, sortOrder])
+  @@map("aturan_fasilitas")
+}
+
+model JamOperasional {                                     // "Jam operasional 08.00–23.00", "Senin–Minggu"
+  id          Int      @id @default(autoincrement())
+  fasilitasId Int      @map("fasilitas_id")
+  hari        Int      @db.SmallInt                        // 1=Senin … 7=Minggu (ISO)
+  isOpen      Boolean  @default(true) @map("is_open")
+  jamBuka     DateTime @default(dbgenerated("'08:00:00'::time without time zone")) @map("jam_buka") @db.Time(0)
+  jamTutup    DateTime @default(dbgenerated("'23:00:00'::time without time zone")) @map("jam_tutup") @db.Time(0)
+
+  fasilitas Fasilitas @relation(fields: [fasilitasId], references: [id], onDelete: Cascade)
+
+  @@unique([fasilitasId, hari])
+  @@map("jam_operasional")
+}
+
+model JadwalDitutup {                                      // Admin › Atur Ketersediaan (libur, perawatan, acara pemerintah)
+  id          Int      @id @default(autoincrement())
+  fasilitasId Int      @map("fasilitas_id")
+  startAt     DateTime @map("start_at") @db.Timestamptz(3)
+  endAt       DateTime @map("end_at") @db.Timestamptz(3)
+  alasan      String?  @db.VarChar(200)
+  createdBy   Int?     @map("created_by")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  fasilitas Fasilitas @relation(fields: [fasilitasId], references: [id], onDelete: Cascade)
+  pembuat   Pengguna? @relation("JadwalCreatedBy", fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([fasilitasId, startAt, endAt])
+  @@map("jadwal_ditutup")
+}
+
+// ========================== PEMINJAMAN =========================
+
+model JenisAcara {                                         // "Seminar & Pelatihan", "Rapat / Pertemuan", ...
+  id   Int    @id @default(autoincrement())
+  nama String @unique @db.VarChar(80)
+
+  peminjaman Peminjaman[]
+
+  @@map("jenis_acara")
+}
+
+model Peminjaman {
+  id           Int    @id @default(autoincrement())
+  kode         String @unique @db.VarChar(20)              // "PKP-2026-0006"
+  penggunaId   Int    @map("pengguna_id")
+  fasilitasId  Int    @map("fasilitas_id")
+  jenisAcaraId Int    @map("jenis_acara_id")
+
+  // Langkah 1: Data Peminjam (snapshot; bisa berbeda dari profil)
+  namaPeminjam String  @map("nama_peminjam") @db.VarChar(120)
+  noHp         String  @map("no_hp") @db.VarChar(20)
+  email        String  @db.VarChar(160)
+  instansi     String? @db.VarChar(160)
+
+  // Langkah 2: Data Acara
+  namaAcara      String  @map("nama_acara") @db.VarChar(200)
+  jumlahPeserta  Int     @map("jumlah_peserta")
+  deskripsiAcara String? @map("deskripsi_acara") @db.Text
+
+  // Langkah 3: Jadwal
+  tanggal    DateTime @db.Date
+  jamMulai   DateTime @map("jam_mulai") @db.Time(0)
+  jamSelesai DateTime @map("jam_selesai") @db.Time(0)
+  durasiJam  Int      @map("durasi_jam") @db.SmallInt
+
+  // Biaya (snapshot saat pengajuan)
+  hargaPerJam  Int @map("harga_per_jam")
+  biayaLayanan Int @default(0) @map("biaya_layanan")
+  totalBiaya   Int @map("total_biaya")
+
+  // Status & proses
+  status           StatusPeminjaman @default(menunggu)
+  alasanPenolakan  String?   @map("alasan_penolakan") @db.VarChar(300)
+  alasanPembatalan String?   @map("alasan_pembatalan") @db.VarChar(300)
+  catatanAdmin     String?   @map("catatan_admin") @db.VarChar(300)
+  processedBy      Int?      @map("processed_by")
+  processedAt      DateTime? @map("processed_at") @db.Timestamptz(3)
+  cancelledAt      DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  submittedAt      DateTime  @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  pengguna   Pengguna   @relation("PeminjamanPengguna", fields: [penggunaId], references: [id])
+  fasilitas  Fasilitas  @relation(fields: [fasilitasId], references: [id])     // tanpa cascade: riwayat tidak boleh hilang
+  jenisAcara JenisAcara @relation(fields: [jenisAcaraId], references: [id])
+  pemroses   Pengguna?  @relation("PeminjamanProcessedBy", fields: [processedBy], references: [id], onDelete: SetNull)
+  slot       SlotPeminjaman[]
+  log        LogStatusPeminjaman[]
+  struk      Struk?
+  ulasan     Ulasan?
+  percakapan Percakapan[]
+
+  @@index([penggunaId, status, tanggal])
+  @@index([fasilitasId, tanggal])
+  @@index([status, tanggal])
+  @@index([submittedAt])
+  @@map("peminjaman")
+}
+
+model SlotPeminjaman {                                     // satu baris per jam yang dikunci
+  id           Int      @id @default(autoincrement())
+  peminjamanId Int      @map("peminjaman_id")
+  fasilitasId  Int      @map("fasilitas_id")               // denormalisasi untuk unique key
+  tanggalSlot  DateTime @map("tanggal_slot") @db.Date
+  jamSlot      Int      @map("jam_slot") @db.SmallInt      // 8 = 08.00–09.00
+
+  peminjaman Peminjaman @relation(fields: [peminjamanId], references: [id], onDelete: Cascade)
+  fasilitas  Fasilitas  @relation(fields: [fasilitasId], references: [id])
+
+  @@unique([fasilitasId, tanggalSlot, jamSlot])            // mencegah double-booking
+  @@index([peminjamanId])
+  @@map("slot_peminjaman")
+}
+
+model LogStatusPeminjaman {
+  id           Int               @id @default(autoincrement())
+  peminjamanId Int               @map("peminjaman_id")
+  statusDari   StatusPeminjaman? @map("status_dari")
+  statusKe     StatusPeminjaman  @map("status_ke")
+  changedBy    Int?              @map("changed_by")        // null = sistem (cron)
+  catatan      String?           @db.VarChar(300)
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  peminjaman Peminjaman @relation(fields: [peminjamanId], references: [id], onDelete: Cascade)
+  pengubah   Pengguna?  @relation(fields: [changedBy], references: [id], onDelete: SetNull)
+
+  @@index([peminjamanId, createdAt])
+  @@map("log_status_peminjaman")
+}
+
+model Struk {                                              // Struk Peminjaman
+  id            Int      @id @default(autoincrement())
+  peminjamanId  Int      @unique @map("peminjaman_id")
+  nomorStruk    String   @unique @map("nomor_struk") @db.VarChar(20)   // sama dengan peminjaman.kode
+  tanggalTerbit DateTime @map("tanggal_terbit") @db.Date
+  subtotal      Int                                                    // sewa tempat (tarif × jam)
+  biayaLayanan  Int      @default(0) @map("biaya_layanan")
+  total         Int
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  peminjaman Peminjaman @relation(fields: [peminjamanId], references: [id], onDelete: Cascade)
+
+  @@map("struk")
+}
+
+model UrutanKode {                                         // nomor PKP-TAHUN-URUT yang atomik
+  tahun         Int @id
+  nomorTerakhir Int @default(0) @map("nomor_terakhir")
+
+  @@map("urutan_kode")
+}
+
+// ============================ ULASAN ===========================
+
+model Ulasan {
+  id           Int      @id @default(autoincrement())
+  peminjamanId Int      @unique @map("peminjaman_id")      // satu ulasan per peminjaman (status selesai)
+  fasilitasId  Int      @map("fasilitas_id")
+  penggunaId   Int      @map("pengguna_id")
+  rating       Int      @db.SmallInt
+  komentar     String?  @db.VarChar(1000)
+  isVisible    Boolean  @default(true) @map("is_visible")  // moderasi admin
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  peminjaman Peminjaman @relation(fields: [peminjamanId], references: [id], onDelete: Cascade)
+  fasilitas  Fasilitas  @relation(fields: [fasilitasId], references: [id], onDelete: Cascade)
+  pengguna   Pengguna   @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
+
+  @@index([fasilitasId, isVisible, createdAt])
+  @@index([penggunaId])
+  @@map("ulasan")
+}
+
+// ===================== BANTUAN & KONFIGURASI ===================
+
+model Percakapan {                                         // "Chat dengan Admin"
+  id           Int              @id @default(autoincrement())
+  penggunaId   Int              @map("pengguna_id")
+  peminjamanId Int?             @map("peminjaman_id")      // opsional: chat terkait satu peminjaman
+  handledBy    Int?             @map("handled_by")         // admin yang menangani
+  status       StatusPercakapan @default(terbuka)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  closedAt     DateTime?        @map("closed_at") @db.Timestamptz(3)
+
+  pengguna   Pengguna    @relation("PercakapanPengguna", fields: [penggunaId], references: [id], onDelete: Cascade)
+  peminjaman Peminjaman? @relation(fields: [peminjamanId], references: [id], onDelete: SetNull)
+  admin      Pengguna?   @relation("PercakapanHandledBy", fields: [handledBy], references: [id], onDelete: SetNull)
+  pesan      PesanPercakapan[]
+
+  @@index([penggunaId, status])
+  @@index([handledBy, status])
+  @@map("percakapan")
+}
+
+model PesanPercakapan {
+  id           Int       @id @default(autoincrement())
+  percakapanId Int       @map("percakapan_id")
+  senderId     Int       @map("sender_id")
+  isi          String    @db.Text
+  readAt       DateTime? @map("read_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  percakapan Percakapan @relation(fields: [percakapanId], references: [id], onDelete: Cascade)
+  pengirim   Pengguna   @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([percakapanId, createdAt])
+  @@map("pesan_percakapan")
+}
+
+model Faq {                                                // "Pertanyaan umum" di Bantuan
+  id         Int     @id @default(autoincrement())
+  pertanyaan String  @db.VarChar(255)
+  jawaban    String  @db.Text
+  sortOrder  Int     @default(0) @map("sort_order") @db.SmallInt
+  isActive   Boolean @default(true) @map("is_active")
+
+  @@index([isActive, sortOrder])
+  @@map("faq")
+}
+
+model PengaturanSitus {                                    // key-value konfigurasi
+  kunci     String   @id @db.VarChar(80)
+  nilai     String   @db.VarChar(500)
+  deskripsi String?  @db.VarChar(200)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("pengaturan_situs")
+}
