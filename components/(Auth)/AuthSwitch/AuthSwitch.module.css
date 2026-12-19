@@ -1,0 +1,9 @@
+.switch {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem;
+  background: var(--pkp-footer-bg); padding: .25rem; border-radius: var(--pkp-r-pill);
+}
+.switch a {
+  display: grid; place-items: center; min-height: 2.75rem; border-radius: var(--pkp-r-pill);
+  text-decoration: none; color: var(--pkp-muted); font-weight: 600;
+}
+.switch a[aria-current] { background: var(--pkp-surface); color: var(--pkp-ink); box-shadow: var(--pkp-shadow); }

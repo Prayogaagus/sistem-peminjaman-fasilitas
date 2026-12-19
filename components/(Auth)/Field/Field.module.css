@@ -1,0 +1,25 @@
+.field { display: grid; gap: .45rem; min-width: 0; }
+.field label { font-weight: 600; font-size: .875rem; }
+.control {
+  display: flex; align-items: center; min-width: 0; background: var(--pkp-bg);
+  border: 1px solid var(--pkp-border-strong); border-radius: var(--pkp-r-input);
+  color: var(--pkp-muted);
+}
+.control:focus-within {
+  border-color: var(--pkp-orange); box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--pkp-orange) 17%, transparent);
+}
+.control:has(input[aria-invalid]) { border-color: var(--pkp-st-ditolak-fg); }
+.icon { display: flex; padding-inline-start: 1rem; }
+.control:focus-within .icon { color: var(--pkp-orange-text); }
+.control input {
+  flex: 1; min-width: 0; width: 100%; min-height: 3rem; padding: .75rem .85rem;
+  border: 0; background: transparent; color: var(--pkp-ink); font: inherit; outline: none;
+}
+.control input::placeholder { color: var(--pkp-muted); }
+.control button {
+  display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem;
+  border: 0; border-radius: var(--pkp-r-input); background: transparent; color: inherit; cursor: pointer;
+}
+.hint, .error { margin: 0; font-size: .8rem; }
+.hint { color: var(--pkp-muted); }
+.error { color: var(--pkp-st-ditolak-fg); }
