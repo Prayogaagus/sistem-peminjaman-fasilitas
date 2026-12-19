@@ -1,0 +1,15 @@
+.field { display: flex; min-width: 0; flex-direction: column; gap: 7px; }
+.label { color: var(--pkp-ink); font: 500 14px/1.35 var(--font-body); }
+.label span { color: var(--pkp-orange-text); }
+.control { width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--pkp-border-strong); border-radius: var(--pkp-r-input); background: var(--pkp-surface); padding: 13px 16px; color: var(--pkp-ink); font: 400 14px/1.4 var(--font-body); }
+.control::placeholder { color: var(--pkp-subtle); opacity: 1; }
+.control:focus { border-color: var(--pkp-orange); outline: 1.5px solid var(--pkp-orange); outline-offset: -1.5px; }
+.control[aria-invalid="true"] { border-color: var(--pkp-st-ditolak-fg); }
+.selectWrap { position: relative; display: block; }
+.selectWrap select { appearance: none; padding-right: 42px; }
+.chevron { position: absolute; top: 50%; right: 14px; color: var(--pkp-muted); pointer-events: none; transform: translateY(-50%); }
+.field textarea { min-height: 120px; resize: vertical; }
+.hint,.error { margin: -1px 0 0; font: 400 12px/1.45 var(--font-body); }
+.hint { color: var(--pkp-muted); }
+.error { color: var(--pkp-st-ditolak-fg); }
+@media (max-width: 639px) { .control { min-height: 48px; } }

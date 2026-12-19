@@ -1,0 +1,8 @@
+.table { display: grid; gap: 0; margin: 0; }
+.row { display: grid; grid-template-columns: minmax(112px, 140px) minmax(0,1fr); gap: 12px; border-bottom: 1px solid var(--pkp-border); padding: 10px 0; }
+.row:first-child { padding-top: 0; }
+.row:last-child { border-bottom: 0; }
+.row dt { color: var(--pkp-muted); font: 400 13px/1.5 var(--font-body); }
+.row dd { margin: 0; color: var(--pkp-ink); font: 500 13px/1.5 var(--font-body); overflow-wrap: anywhere; }
+.row .highlight { color: var(--pkp-orange-text); font: 700 15px/1.45 var(--font-heading); }
+@media (max-width: 639px) { .row { grid-template-columns: 112px minmax(0,1fr); gap: 8px; } .row dt,.row dd { font-size: 12px; } }
