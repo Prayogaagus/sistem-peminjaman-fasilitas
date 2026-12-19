@@ -67,4 +67,20 @@ Seed memuat 24 tempat, tujuh contoh peminjaman pada Desember 2026, serta dua str
 
 ### Sesi sementara peminjam
 
-Buka `/profil` dan masuk menggunakan akun peminjam seed. Konfigurasikan `SESSION_SECRET` dengan rahasia acak per lingkungan. Contoh pembangkitan: `openssl rand -base64 32`. Sesi kedaluwarsa setelah delapan jam. Perubahan profil atau kata sandi memperbarui sesi aktif dan membuat sesi lain untuk akun tersebut kedaluwarsa. Katalog, detail, dan FAQ dapat dibaca tanpa masuk. Pengiriman peminjaman persisten termasuk Fase C.
+Buka `/profil` dan masuk menggunakan akun peminjam seed. Konfigurasikan `SESSION_SECRET` dengan rahasia acak per lingkungan. Contoh pembangkitan: `openssl rand -base64 32`. Sesi kedaluwarsa setelah delapan jam. Perubahan profil atau kata sandi memperbarui sesi aktif dan membuat sesi lain untuk akun tersebut kedaluwarsa. Katalog, detail, dan FAQ dapat dibaca tanpa masuk. Peminjam yang sudah masuk dapat mengirim permohonan dan mengelolanya dari profil.
+
+## Transaksi dan deployment
+
+Jalankan uji lokal berikut setelah database dimigrasi dan seed tersedia. Skrip menggunakan fasilitas sementara dan membersihkan baris uji. Satu kode peminjaman yang berhasil tetap teralokasi.
+
+```powershell
+npm run test:double-booking
+```
+
+Konfigurasikan `DATABASE_URL` untuk aplikasi, `DIRECT_URL` untuk migrasi bila aplikasi memakai pooler, dan rahasia terpisah `SESSION_SECRET` serta `CRON_SECRET`. Build menjalankan `prisma generate` melalui `postinstall`. Terapkan migrasi produksi lewat `npm run db:deploy` sebelum mengalihkan trafik.
+
+Jadwalkan permintaan GET ke `/api/cron/status-peminjaman` tiap 5–15 menit dengan header `Authorization: Bearer <CRON_SECRET>`. Untuk Vercel Cron dengan interval lima menit, daftarkan path tersebut lewat `vercel.json` dengan ekspresi `*/5 * * * *` jika paket mendukungnya. Vercel mengirim header dari variabel `CRON_SECRET`. Endpoint mencatat perubahan status yang belum diproses dan menerbitkan struk saat peminjaman selesai. [Dokumentasi Vercel Cron](https://vercel.com/docs/cron-jobs/manage-cron-jobs).
+
+Sebelum migrasi produksi, buat snapshot penyedia atau backup `pg_dump -Fc` dengan akses terbatas dan uji pemulihan di database lain. Jika migrasi gagal, hentikan rollout, identifikasi perubahan yang sudah diterapkan, lalu rekonsiliasi dengan `prisma migrate resolve` sesuai keadaan database. Untuk migrasi yang sudah sukses, utamakan migrasi koreksi. Jika perlu memulihkan snapshot, hentikan penulisan dan perhitungkan transaksi setelah waktu backup. [Panduan Prisma untuk migrasi gagal dan hotfix](https://www.prisma.io/docs/orm/v7/prisma-migrate/workflows/patching-and-hotfixing).
+
+Fungsi persetujuan, penolakan, dan moderasi memeriksa peran admin dari PostgreSQL. Integrasi dari layar Admin terpisah dari alur peminjam.
