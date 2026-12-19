@@ -38,7 +38,8 @@ async function AjukanPeminjaman({ searchParams }: PageProps) {
   ]);
   if (!detail) notFound();
 
-  if (!user) redirect("/profil");
+  if (!user) redirect("/masuk?next=" + encodeURIComponent("/peminjaman/ajukan?fasilitas=" + encodeURIComponent(slug)));
+  if (user.role === "admin") redirect("/Admin");
   const nowDate = hariIniWIB();
   const minDate = tambahHari(nowDate, Number(settings.min_pengajuan_hari_sebelum));
   const requestedDate = tanggalValid(query.tanggal);

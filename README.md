@@ -65,9 +65,13 @@ Seed hanya untuk database lokal bernama `pkpvenue`. Email demo adalah `admin@exa
 
 Seed memuat 24 tempat, tujuh contoh peminjaman pada Desember 2026, serta dua struk dan dua ulasan dari peminjaman selesai. Tiga FAQ yang masih menunggu jawaban resmi disimpan nonaktif. Data demo tidak diambil dari penyimpanan browser.
 
-### Sesi sementara peminjam
+### Masuk dan Daftar
 
-Buka `/profil` dan masuk menggunakan akun peminjam seed. Konfigurasikan `SESSION_SECRET` dengan rahasia acak per lingkungan. Contoh pembangkitan: `openssl rand -base64 32`. Sesi kedaluwarsa setelah delapan jam. Perubahan profil atau kata sandi memperbarui sesi aktif dan membuat sesi lain untuk akun tersebut kedaluwarsa. Katalog, detail, dan FAQ dapat dibaca tanpa masuk. Peminjam yang sudah masuk dapat mengirim permohonan dan mengelolanya dari profil.
+Isi `AUTH_SECRET` dengan nilai acak per lingkungan dan `SEED_DEMO_PASSWORD` dengan kata sandi demo pilihan Anda sebelum seeding. Buka `/masuk` untuk akun admin `admin@example.test` dan akun peminjam `peminjam1@example.test`. Akun peminjam kedua tetap tersedia untuk fixture riwayat. Akun admin dapat keluar melalui `/keluar`.
+
+Sesi biasa kedaluwarsa setelah delapan jam dan cookie sesi berakhir saat browser ditutup. **Ingat saya** menyimpan sesi hingga 30 hari. Sesi lama tanpa klaim peran perlu login ulang. Variabel `SESSION_SECRET` masih dibaca bila `AUTH_SECRET` belum diisi.
+
+Percobaan masuk dibatasi selama 15 menit di PostgreSQL per email dan per IP. Pada hosting sendiri, set `AUTH_TRUSTED_IP_HEADER` ke header tunggal yang selalu ditimpa reverse proxy, misalnya `x-real-ip`. Tanpa header tepercaya, permintaan berbagi batas cadangan. Baris kedaluwarsa di `percobaan_masuk` bisa dibersihkan oleh pemeliharaan database. Tautan **Lupa kata sandi?** mengarah ke bagian bantuan sampai alur reset tersedia.
 
 ## Transaksi dan deployment
 
@@ -77,7 +81,7 @@ Jalankan uji lokal berikut setelah database dimigrasi dan seed tersedia. Skrip m
 npm run test:double-booking
 ```
 
-Konfigurasikan `DATABASE_URL` untuk aplikasi, `DIRECT_URL` untuk migrasi bila aplikasi memakai pooler, dan rahasia terpisah `SESSION_SECRET` serta `CRON_SECRET`. Build menjalankan `prisma generate` melalui `postinstall`. Terapkan migrasi produksi lewat `npm run db:deploy` sebelum mengalihkan trafik.
+Konfigurasikan `DATABASE_URL` untuk aplikasi, `DIRECT_URL` untuk migrasi bila aplikasi memakai pooler, dan rahasia terpisah `AUTH_SECRET` serta `CRON_SECRET`. Build menjalankan `prisma generate` melalui `postinstall`. Terapkan migrasi produksi lewat `npm run db:deploy` sebelum mengalihkan trafik.
 
 Jadwalkan permintaan GET ke `/api/cron/status-peminjaman` tiap 5–15 menit dengan header `Authorization: Bearer <CRON_SECRET>`. Untuk Vercel Cron dengan interval lima menit, daftarkan path tersebut lewat `vercel.json` dengan ekspresi `*/5 * * * *` jika paket mendukungnya. Vercel mengirim header dari variabel `CRON_SECRET`. Endpoint mencatat perubahan status yang belum diproses dan menerbitkan struk saat peminjaman selesai. [Dokumentasi Vercel Cron](https://vercel.com/docs/cron-jobs/manage-cron-jobs).
 

@@ -16,7 +16,7 @@ async function UserShell({ children }: Readonly<{ children: ReactNode }>) {
   const [user, settings] = await Promise.all([getPenggunaSaatIni(), getPengaturan()]);
   return (
     <div className={styles.userSite}>
-      <Header nama={user?.nama_lengkap} />
+      <Header nama={user?.nama_lengkap} role={user?.role} />
       <main className={styles.main}>{children}</main>
       <Footer settings={settings} />
     </div>

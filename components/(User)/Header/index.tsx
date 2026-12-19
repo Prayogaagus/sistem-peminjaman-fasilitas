@@ -12,7 +12,7 @@ const navigation = [
   { href: "/beranda#bantuan", label: "Bantuan" },
 ];
 
-export default function Header({ nama }: { nama?: string }) {
+export default function Header({ nama, role }: { nama?: string; role?: "admin" | "peminjam" }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
 
@@ -56,9 +56,9 @@ export default function Header({ nama }: { nama?: string }) {
         ))}
       </nav>
 
-      <Link className={styles.user} href="/profil">
-        <span className={styles.userName}>{nama ?? "Masuk"}</span>
-        <span aria-hidden="true" className={styles.avatar}>{nama?.split(/\s+/).slice(0,2).map(x => x[0]).join("").toUpperCase() ?? "P"}</span>
+      <Link className={styles.user} aria-label={nama ? "Akun " + nama : undefined} href={nama ? (role === "admin" ? "/Admin" : "/profil") : "/masuk"}>
+        <span className={nama ? styles.userName : undefined}>{nama ?? "Masuk/Daftar"}</span>
+        {nama && <span aria-hidden="true" className={styles.avatar}>{nama.split(/\s+/).slice(0,2).map(x => x[0]).join("").toUpperCase()}</span>}
       </Link>
     </header>
   );
