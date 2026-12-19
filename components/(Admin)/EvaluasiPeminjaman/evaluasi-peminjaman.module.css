@@ -1,0 +1,915 @@
+/* =====================================
+   PAGE
+===================================== */
+
+.page {
+    width: 100%;
+    min-height: calc(100vh - 40px);
+    box-sizing: border-box;
+    padding: 22px 16px 30px;
+    background: #faf7f4;
+    color: #252525;
+}
+
+.pageContent {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.pageHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.headerText {
+    min-width: 0;
+}
+.facilitySelect {
+    margin-left: auto;
+}
+
+.chatButton {
+    flex-shrink: 0;
+    margin-left: 0;
+}
+
+.eyebrow {
+    display: block;
+    margin-bottom: 7px;
+    color: #df2929;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.pageHeader h1 {
+    margin: 0 0 5px;
+    color: #252525;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.pageHeader p {
+    margin: 0;
+    color: #777777;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Dropdown fasilitas */
+
+.facilitySelect {
+    position: relative;
+    width: 190px;
+    height: 38px;
+    flex-shrink: 0;
+}
+
+.facilitySelect select {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0 35px 0 13px;
+    appearance: none;
+    outline: none;
+    border: 1px solid #e3dfdc;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #555555;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.facilitySelect select:hover {
+    border-color: #d7b5b0;
+}
+
+.facilitySelect select:focus-visible {
+    border-color: #e52525;
+    box-shadow: 0 0 0 3px rgba(229, 37, 37, 0.1);
+}
+
+.facilitySelect select option {
+    background: #ffffff;
+    color: #333333;
+}
+
+.facilitySelect svg {
+    position: absolute;
+    top: 50%;
+    right: 13px;
+    transform: translateY(-50%);
+    color: #777777;
+    font-size: 10px;
+    pointer-events: none;
+}
+
+/* =====================================
+   STATISTICS
+===================================== */
+
+.statistics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 15px;
+}
+
+.statCard {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+
+    min-width: 0;
+    min-height: 105px;
+    box-sizing: border-box;
+    padding: 15px 17px;
+
+    border: 1px solid #e3dfdc;
+    border-radius: 15px;
+    background: #ffffff;
+    color: #252525;
+    box-shadow: 0 3px 9px rgba(0, 0, 0, 0.08);
+
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
+}
+
+.statCard h3 {
+    margin: 0;
+    color: #555555;
+    font-size: 11px;
+    font-weight: 500;
+    transition: color 0.25s ease;
+}
+
+.statNumber {
+    display: block;
+    color: #252525;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.15;
+    transition: color 0.25s ease;
+}
+
+.statCard p {
+    margin: 0;
+    color: #777777;
+    font-size: 10px;
+    transition: color 0.25s ease;
+}
+
+/* Rating */
+
+.ratingValue {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    width: fit-content;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: transparent;
+    color: #252525;
+    transition: color 0.25s ease;
+}
+
+.ratingValue strong {
+    color: #252525;
+    font-size: 20px;
+    font-weight: 700;
+    transition: color 0.25s ease;
+}
+
+.ratingDescription {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #777777;
+    font-size: 10px;
+    transition: color 0.25s ease;
+}
+
+.ratingDescription>span {
+    color: inherit;
+    transition: color 0.25s ease;
+}
+
+/* Bintang rating */
+
+.stars {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+}
+
+.stars span {
+    display: flex;
+    align-items: center;
+}
+
+.filledStar {
+    color: #e52525;
+    font-size: 11px;
+    transition: color 0.25s ease;
+}
+
+.emptyStar {
+    color: #cccccc;
+    font-size: 11px;
+    transition: color 0.25s ease;
+}
+
+/* Semua kartu statistik berubah merah saat hover */
+
+.statCard:hover {
+    border-color: #d91f1f;
+    background: #e52525;
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(229, 37, 37, 0.2);
+    transform: translateY(-2px);
+}
+
+.statCard:hover h3,
+.statCard:hover p,
+.statCard:hover .statNumber,
+.statCard:hover .ratingValue,
+.statCard:hover .ratingValue strong,
+.statCard:hover .ratingDescription,
+.statCard:hover .ratingDescription>span,
+.statCard:hover .filledStar,
+.statCard:hover .emptyStar {
+    color: #ffffff;
+}
+
+/* =====================================
+   STATUS FILTERS
+===================================== */
+
+.statusFilters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 15px;
+}
+
+.filterButton {
+    min-height: 30px;
+    padding: 0 13px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #666666;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.filterButton:hover {
+    border-color: #e52525;
+    color: #e52525;
+}
+
+.activeFilter,
+.activeFilter:hover {
+    border-color: #e52525;
+    background: #e52525;
+    color: #ffffff;
+}
+
+/* Focus keyboard */
+
+.filterButton:focus-visible,
+.respondButton:focus-visible,
+.quickReplies button:focus-visible,
+.sendButton:focus-visible,
+.cancelButton:focus-visible {
+    outline: 3px solid rgba(229, 37, 37, 0.2);
+    outline-offset: 2px;
+}
+
+/* =====================================
+   EVALUATION CONTAINER
+===================================== */
+
+.evaluationContainer {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(270px, 0.75fr);
+    align-items: start;
+    gap: 15px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* =====================================
+   REVIEW LIST
+===================================== */
+
+.reviewList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.reviewCard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    min-width: 0;
+    min-height: 108px;
+    box-sizing: border-box;
+    padding: 13px 15px;
+
+    border: 1px solid #efebe8;
+    border-radius: 15px;
+    background: #ffffff;
+    box-shadow: 0 5px 13px rgba(40, 30, 25, 0.07);
+
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.reviewCard:hover {
+    border-color: #e8c5c1;
+    box-shadow: 0 6px 15px rgba(40, 30, 25, 0.1);
+}
+
+.selectedReview {
+    border-color: #e9b6b1;
+}
+
+/* Header evaluasi */
+
+.reviewHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.borrowerInfo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.avatar,
+.smallAvatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #fbe9e7;
+    color: #d94a43;
+    font-weight: 700;
+}
+
+.avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+}
+
+.borrowerDetails {
+    min-width: 0;
+}
+
+.borrowerInfo h3 {
+    overflow: hidden;
+    margin: 0 0 3px;
+    color: #333333;
+    font-size: 11px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.borrowerInfo p {
+    overflow: hidden;
+    margin: 0;
+    color: #888888;
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Badge rating */
+
+.ratingBadge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: #fff0ee;
+    color: #d94a43;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.ratingBadge svg {
+    font-size: 9px;
+}
+
+/* Isi evaluasi */
+
+.reviewBody {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.reviewBody p {
+    min-width: 0;
+    margin: 0;
+    color: #444444;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.reviewBody time {
+    flex-shrink: 0;
+    color: #999999;
+    font-size: 9px;
+}
+
+/* Footer kartu evaluasi */
+
+.reviewFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.repliedLabel {
+    width: fit-content;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: #eaf6ed;
+    color: #27834d;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.respondButton {
+    min-height: 27px;
+    padding: 0 12px;
+    margin-left: auto;
+    border: 1px solid #eeeae7;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #444444;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.respondButton:hover {
+    border-color: #e52525;
+    background: #e52525;
+    color: #ffffff;
+}
+
+/* Daftar kosong */
+
+.emptyState {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+    padding: 20px;
+    border: 1px dashed #e3deda;
+    border-radius: 15px;
+    background: #ffffff;
+    color: #888888;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* =====================================
+   REPLY PANEL
+===================================== */
+
+.replyPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 15px;
+    border: 1px solid #efebe8;
+    border-radius: 15px;
+    background: #ffffff;
+    box-shadow: 0 5px 13px rgba(40, 30, 25, 0.07);
+}
+
+.replyHeader h3 {
+    margin: 0 0 4px;
+    color: #333333;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.replyHeader p {
+    margin: 0;
+    color: #888888;
+    font-size: 10px;
+}
+
+/* =====================================
+   SELECTED REVIEW
+===================================== */
+
+.selectedReviewCard {
+    box-sizing: border-box;
+    padding: 11px;
+    border: 1px solid #f0eae6;
+    border-radius: 11px;
+    background: #faf7f4;
+}
+
+.selectedBorrower {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.smallAvatar {
+    width: 25px;
+    height: 25px;
+    font-size: 9px;
+}
+
+.selectedBorrowerDetails {
+    min-width: 0;
+}
+
+.selectedBorrower strong {
+    display: block;
+    overflow: hidden;
+    color: #333333;
+    font-size: 10px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.selectedBorrower p {
+    overflow: hidden;
+    margin: 3px 0 0;
+    color: #888888;
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.selectedRating {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    color: #d94a43;
+}
+
+.selectedRating svg {
+    font-size: 10px;
+}
+
+.selectedRating strong {
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.selectedComment {
+    margin: 7px 0;
+    color: #555555;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.selectedReviewCard time {
+    color: #999999;
+    font-size: 9px;
+}
+
+/* =====================================
+   QUICK REPLIES
+===================================== */
+
+.quickReplySection {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.quickReplySection label,
+.adminReplySection label {
+    color: #444444;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.quickReplies {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.quickReplies button {
+    max-width: 100%;
+    min-height: 27px;
+    box-sizing: border-box;
+    padding: 5px 10px;
+    border: 1px solid #eeeae7;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #666666;
+    font-family: inherit;
+    font-size: 9px;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.quickReplies button:hover {
+    border-color: #e9c4bf;
+    background: #fff5f3;
+    color: #d92323;
+}
+
+/* =====================================
+   ADMIN REPLY FORM
+===================================== */
+
+.adminReplySection {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.adminReplySection textarea {
+    width: 100%;
+    min-height: 90px;
+    box-sizing: border-box;
+    padding: 10px;
+    resize: vertical;
+    border: 1px solid #e6e1dd;
+    border-radius: 10px;
+    outline: none;
+    background: #ffffff;
+    color: #333333;
+    font-family: inherit;
+    font-size: 10px;
+    line-height: 1.5;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.adminReplySection textarea:hover {
+    border-color: #d8c7c2;
+}
+
+.adminReplySection textarea:focus {
+    border-color: #e52525;
+    box-shadow: 0 0 0 3px rgba(229, 37, 37, 0.08);
+}
+
+.adminReplySection textarea::placeholder {
+    color: #aaaaaa;
+}
+
+/* =====================================
+   REPLY ACTIONS
+===================================== */
+
+.replyActions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 75px;
+    gap: 9px;
+}
+
+.sendButton,
+.cancelButton {
+    min-height: 35px;
+    padding: 0 10px;
+    border-radius: 20px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.sendButton {
+    border: 1px solid #e52525;
+    background: #e52525;
+    color: #ffffff;
+}
+
+.sendButton:hover:not(:disabled) {
+    border-color: #bd1e1e;
+    background: #bd1e1e;
+}
+
+.sendButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.cancelButton {
+    border: 1px solid #eee8e4;
+    background: #ffffff;
+    color: #555555;
+}
+
+.cancelButton:hover {
+    border-color: #d9d2cd;
+    background: #f8f5f2;
+}
+
+/* =====================================
+   NO SELECTION
+===================================== */
+
+.noSelection {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 180px;
+    padding: 20px;
+    color: #999999;
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 1000px) {
+    .evaluationContainer {
+        grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.9fr);
+        gap: 12px;
+    }
+
+    .replyPanel {
+        padding: 12px;
+    }
+
+    .statCard {
+        padding: 13px;
+    }
+}
+
+@media (max-width: 750px) {
+    .page {
+        padding: 18px 12px 25px;
+    }
+
+    .evaluationContainer {
+        grid-template-columns: 1fr;
+    }
+
+    .replyPanel {
+        min-height: 0;
+    }
+
+    .adminReplySection textarea {
+        min-height: 110px;
+    }
+}
+
+@media (max-width: 600px) {
+    .pageHeader {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .pageHeader h1 {
+        font-size: 23px;
+    }
+
+    .facilitySelect {
+        width: 100%;
+    }
+
+    .statistics {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .statCard {
+        min-height: 85px;
+    }
+
+    .statusFilters {
+        gap: 6px;
+    }
+
+    .filterButton {
+        min-height: 30px;
+        padding: 0 10px;
+        font-size: 9px;
+    }
+
+    .reviewCard {
+        padding: 12px;
+    }
+
+    .reviewBody {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .replyActions {
+        grid-template-columns: minmax(0, 1fr) 75px;
+    }
+}
+
+@media (max-width: 380px) {
+    .ratingBadge {
+        padding: 4px 6px;
+    }
+
+    .borrowerInfo {
+        gap: 7px;
+    }
+
+    .borrowerInfo h3 {
+        font-size: 10px;
+    }
+
+    .borrowerInfo p {
+        font-size: 8px;
+    }
+
+    .replyPanel {
+        padding: 11px;
+    }
+}
+
+.chatButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 15px;
+    border: 1px solid #e52525;
+    border-radius: 7px;
+    background: #e52525;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.chatButton:hover {
+    border-color: #bd1e1e;
+    background: #bd1e1e;
+}

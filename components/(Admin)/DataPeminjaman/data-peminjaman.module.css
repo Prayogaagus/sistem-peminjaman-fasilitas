@@ -1,0 +1,885 @@
+/* =====================================
+   PAGE
+===================================== */
+
+.page {
+    width: 100%;
+    min-height: calc(100vh - 40px);
+    box-sizing: border-box;
+    padding: 22px 16px 30px;
+    background: #faf8f5;
+    color: #292522;
+}
+
+.pageContent {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+/* =====================================
+   PAGE HEADER
+===================================== */
+
+.pageHeader {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.pageHeader::before {
+    content: "PEMINJAMAN";
+    display: block;
+    margin-bottom: 7px;
+    color: #d92c2c;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.pageHeader h1 {
+    margin: 0 0 4px;
+    color: #282421;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.pageHeader p {
+    margin: 0;
+    color: #77716c;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* =====================================
+   FILTER TOOLBAR
+===================================== */
+
+.filterToolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 16px;
+}
+
+.statusFilters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.filterButton {
+    min-width: 52px;
+    min-height: 29px;
+    padding: 0 13px;
+    border: 1px solid #e2ddd7;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #55504b;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.filterButton:hover {
+    border-color: #e52525;
+    color: #d92323;
+}
+
+.activeFilter {
+    border-color: #e52525;
+    background: #e52525;
+    color: #ffffff;
+}
+
+.activeFilter:hover {
+    border-color: #c91e1e;
+    background: #c91e1e;
+    color: #ffffff;
+}
+
+/* Tombol riwayat peminjaman */
+
+.historyButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 16px;
+    border: 1px solid #e52525;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #e52525;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.historyButton:hover {
+    border-color: #c91e1e;
+    background: #e52525;
+    color: #ffffff;
+}
+
+/* =====================================
+   BOOKING CARD
+===================================== */
+
+.bookingCard {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 350px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid #e9e5e0;
+    border-radius: 17px;
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(45, 35, 25, 0.07);
+}
+
+/* =====================================
+   CARD HEADER
+===================================== */
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 12px;
+}
+
+.cardHeader h2 {
+    margin: 0;
+    color: #302b27;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.bookingCount {
+    color: #d52c2c;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* =====================================
+   TOOLBAR
+===================================== */
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0 20px 15px;
+}
+
+.filterControls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Filter fasilitas */
+
+.selectWrapper {
+    position: relative;
+    width: 165px;
+    height: 34px;
+}
+
+.selectWrapper select {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0 30px 0 11px;
+    appearance: none;
+    border: 1px solid #c9c5c0;
+    border-radius: 20px;
+    outline: none;
+    background: #ffffff;
+    color: #625d58;
+    font-family: inherit;
+    font-size: 10px;
+    cursor: pointer;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.selectWrapper select:hover {
+    border-color: #aaa39d;
+}
+
+.selectWrapper select:focus-visible {
+    border-color: #e52525;
+    box-shadow: 0 0 0 3px rgba(229, 37, 37, 0.09);
+}
+
+.selectWrapper svg {
+    position: absolute;
+    top: 50%;
+    right: 11px;
+    transform: translateY(-50%);
+    color: #89827b;
+    font-size: 9px;
+    pointer-events: none;
+}
+
+/* Filter tanggal */
+
+.dateFilter {
+    width: 125px;
+    height: 34px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border: 1px solid #c9c5c0;
+    border-radius: 20px;
+    outline: none;
+    background: #ffffff;
+    color: #625d58;
+    font-family: inherit;
+    font-size: 10px;
+    cursor: pointer;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.dateFilter:hover {
+    border-color: #aaa39d;
+}
+
+.dateFilter:focus {
+    border-color: #e52525;
+    box-shadow: 0 0 0 3px rgba(229, 37, 37, 0.08);
+}
+
+.dateFilter::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.65;
+}
+
+.resetDate {
+    padding: 7px 9px;
+    border: 1px solid #f1d4d0;
+    border-radius: 15px;
+    background: #fff0ee;
+    color: #cf2929;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.resetDate:hover {
+    background: #ffe1de;
+}
+
+/* =====================================
+   SEARCH
+===================================== */
+
+.searchBox {
+    display: flex;
+    align-items: center;
+    width: 235px;
+    height: 34px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid #c9c5c0;
+    border-radius: 20px;
+    background: #ffffff;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.searchBox:hover {
+    border-color: #aaa39d;
+}
+
+.searchBox:focus-within {
+    border-color: #e52525;
+    box-shadow: 0 0 0 3px rgba(229, 37, 37, 0.08);
+}
+
+.searchBox input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 12px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #37322e;
+    font-family: inherit;
+    font-size: 10px;
+}
+
+.searchBox input::placeholder {
+    color: #aaa39d;
+}
+
+.searchBox input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+.searchBox button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 100%;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: #89827b;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.searchBox button:hover {
+    color: #e52525;
+}
+
+.searchBox button svg {
+    font-size: 11px;
+}
+
+/* =====================================
+   TABLE
+===================================== */
+
+.tableWrapper {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.bookingTable {
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+    color: #625d58;
+    font-size: 10px;
+}
+
+/* Header tabel */
+
+.bookingTable th {
+    height: 36px;
+    padding: 8px 10px;
+    background: #f8f7f5;
+    color: #77716c;
+    font-size: 9px;
+    font-weight: 700;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Isi tabel */
+
+.bookingTable td {
+    height: 48px;
+    padding: 9px 10px;
+    border-bottom: 1px solid #f0eeeb;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.bookingTable tbody tr {
+    transition: background 0.15s ease;
+}
+
+.bookingTable tbody tr:hover {
+    background: #fcfaf8;
+}
+
+.bookingTable tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Pembagian lebar keenam kolom */
+
+.bookingTable th:nth-child(1),
+.bookingTable td:nth-child(1) {
+    width: 11%;
+    padding-left: 20px;
+}
+
+.bookingTable th:nth-child(2),
+.bookingTable td:nth-child(2) {
+    width: 17%;
+}
+
+.bookingTable th:nth-child(3),
+.bookingTable td:nth-child(3) {
+    width: 19%;
+}
+
+.bookingTable th:nth-child(4),
+.bookingTable td:nth-child(4) {
+    width: 23%;
+}
+
+.bookingTable th:nth-child(5),
+.bookingTable td:nth-child(5) {
+    width: 14%;
+    text-align: center;
+}
+
+.bookingTable th:nth-child(6),
+.bookingTable td:nth-child(6) {
+    width: 16%;
+    text-align: center;
+}
+
+/* Kode peminjaman */
+
+.bookingTable td:first-child {
+    color: #39332e;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Nama peminjam */
+
+.borrowerName {
+    color: #625d58;
+    font-weight: 500;
+}
+
+/* Waktu peminjaman */
+
+.bookingTime {
+    display: inline;
+    margin-left: 3px;
+    color: #817a73;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+/* Tombol Tinjau */
+
+.actionCell {
+    text-align: center !important;
+    white-space: nowrap;
+}
+
+.reviewButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 58px;
+    min-height: 27px;
+    padding: 0 12px;
+    border: 1px solid #d91f1f;
+    border-radius: 7px;
+    background: #e52525;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.reviewButton:hover {
+    border-color: #bd1e1e;
+    background: #bd1e1e;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(229, 37, 37, 0.18);
+}
+
+.reviewButton:focus-visible {
+    outline: 2px solid #e52525;
+    outline-offset: 3px;
+}
+
+/* Data kosong */
+
+.emptyState {
+    height: 150px !important;
+    color: #928b84;
+    font-size: 11px;
+    text-align: center !important;
+}
+
+/* =====================================
+   PAGINATION
+===================================== */
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    box-sizing: border-box;
+    margin-top: auto;
+    padding: 9px 20px;
+    border-top: 1px solid #f0eeeb;
+}
+
+.paginationInfo {
+    color: #89827b;
+    font-size: 9px;
+}
+
+.paginationButtons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.paginationButtons button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 27px;
+    height: 27px;
+    padding: 0 7px;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #49433e;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.paginationButtons button:hover:not(:disabled) {
+    border-color: #f2d1ce;
+    background: #fff5f4;
+    color: #d92323;
+}
+
+.paginationButtons button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.paginationButtons .activePage {
+    border-color: #e52525;
+    background: #e52525;
+    color: #ffffff;
+}
+
+.paginationButtons .activePage:hover {
+    border-color: #c91e1e;
+    background: #c91e1e;
+    color: #ffffff;
+}
+
+/* =====================================
+   DETAIL PEMINJAMAN
+===================================== */
+
+.detailOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    background: rgba(35, 30, 26, 0.45);
+    backdrop-filter: blur(4px);
+}
+
+.detailModal {
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 24px;
+    border: 1px solid #e9e5e0;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 15px 45px rgba(35, 30, 26, 0.18);
+}
+
+.detailHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #eeeae6;
+}
+
+.detailHeader span {
+    color: #d92c2c;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.detailHeader h2 {
+    margin: 7px 0 0;
+    color: #292522;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.detailClose {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border: 1px solid #e5e1dc;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #625d58;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.detailClose:hover {
+    border-color: #e52525;
+    background: #fff0ee;
+    color: #d92323;
+}
+
+.detailContent {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 10px 0;
+}
+
+.detailRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    min-height: 48px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0eeeb;
+}
+
+.detailRow:last-child {
+    border-bottom: none;
+}
+
+.detailRow>span:first-child {
+    color: #817a73;
+    font-size: 11px;
+}
+
+.detailRow strong {
+    color: #39332e;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: right;
+}
+
+.detailActions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 15px;
+    border-top: 1px solid #eeeae6;
+}
+
+.detailActions button {
+    min-width: 85px;
+    min-height: 34px;
+    padding: 0 16px;
+    border: 1px solid #e52525;
+    border-radius: 8px;
+    background: #e52525;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.detailActions button:hover {
+    background: #c91e1e;
+}
+
+/* =====================================
+   ACCESSIBILITY
+===================================== */
+
+.filterButton:focus-visible,
+.historyButton:focus-visible,
+.resetDate:focus-visible,
+.searchBox button:focus-visible,
+.paginationButtons button:focus-visible,
+.detailClose:focus-visible,
+.detailActions button:focus-visible {
+    outline: 2px solid #e52525;
+    outline-offset: 2px;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 900px) {
+    .page {
+        padding: 18px 12px 25px;
+    }
+
+    .toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .searchBox {
+        width: 100%;
+    }
+
+    .bookingCard {
+        min-height: 350px;
+    }
+
+    .tableWrapper {
+        overflow-x: auto;
+    }
+
+    .bookingTable {
+        min-width: 760px;
+    }
+}
+
+@media (max-width: 650px) {
+    .filterToolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .historyButton {
+        align-self: flex-end;
+    }
+}
+
+@media (max-width: 600px) {
+    .pageHeader h1 {
+        font-size: 23px;
+    }
+
+    .pageHeader p {
+        font-size: 11px;
+    }
+
+    .statusFilters {
+        gap: 6px;
+    }
+
+    .filterButton {
+        min-width: auto;
+        min-height: 29px;
+        padding: 0 11px;
+        font-size: 9px;
+    }
+
+    .cardHeader {
+        padding: 16px 14px 12px;
+    }
+
+    .cardHeader h2 {
+        font-size: 13px;
+    }
+
+    .toolbar {
+        padding: 0 14px 14px;
+    }
+
+    .filterControls {
+        width: 100%;
+        gap: 7px;
+    }
+
+    .selectWrapper {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .dateFilter {
+        width: 125px;
+    }
+
+    .pagination {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 12px 14px;
+    }
+
+    .paginationButtons {
+        align-self: flex-end;
+    }
+
+    .detailModal {
+        padding: 19px;
+    }
+
+    .detailHeader h2 {
+        font-size: 20px;
+    }
+
+    .detailRow {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .detailRow strong {
+        text-align: left;
+    }
+}
+
+@media (max-width: 380px) {
+    .filterControls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .selectWrapper,
+    .dateFilter {
+        width: 100%;
+    }
+
+    .detailOverlay {
+        padding: 12px;
+    }
+}

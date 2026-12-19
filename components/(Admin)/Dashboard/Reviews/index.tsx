@@ -1,4 +1,5 @@
 
+import Link from "next/link";
 import styles from "./reviews.module.css";
 
 const reviews = [
@@ -27,7 +28,13 @@ export default function RecentReviews() {
     <section className={styles.panel}>
       <div className={styles.header}>
         <h2>Evaluasi Terbaru</h2>
-        <button type="button">Lihat semua</button>
+
+        <Link
+          href="/Admin/EvaluasiPeminjaman"
+          className={styles.viewAll}
+        >
+          Lihat semua
+        </Link>
       </div>
 
       <div className={styles.reviewList}>
@@ -41,17 +48,17 @@ export default function RecentReviews() {
             </div>
 
             <div className={styles.reviewContent}>
-              <div className={styles.reviewHeader}>
-                <strong>{review.name}</strong>
-
-                <span className={styles.rating}>
-                  {"★".repeat(review.rating)}
-                  {"☆".repeat(5 - review.rating)}
-                </span>
-              </div>
-
+              <strong>{review.name}</strong>
               <p>{review.comment}</p>
             </div>
+
+            <span
+              className={styles.rating}
+              aria-label={`Rating ${review.rating} dari 5`}
+            >
+              <span className={styles.star}>★</span>
+              {review.rating}/5
+            </span>
           </article>
         ))}
       </div>

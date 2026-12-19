@@ -1,24 +1,22 @@
-import Sidebar from "../../../../components/(Admin)/Sidebar";
-import Navbar from "../../../../components/(Admin)/Navbar";
-import styles from "./layout.module.css";
+
+import type { ReactNode } from "react";
 import ConditionalNavbar from "../../../../components/(Admin)/Navbar/ConditionalNavbar";
+import styles from "./layout.module.css";
 
 export default function AdminLayout({
-  children,
+    children,
 }: Readonly<{
-  children: React.ReactNode;
+    children: ReactNode;
 }>) {
-  return (
-    <div className={styles.adminLayout}>
-      <Sidebar />
+    return (
+        <div className={styles.adminLayout}>
+            <div className={styles.mainContent}>
+                <ConditionalNavbar />
 
-      <div className={styles.mainContent}>
-        <ConditionalNavbar />
-
-        <main className={styles.pageContent}>
-          {children}
-        </main>
-      </div>
-    </div>
-  );
+                <main className={styles.pageContent}>
+                    {children}
+                </main>
+            </div>
+        </div>
+    );
 }

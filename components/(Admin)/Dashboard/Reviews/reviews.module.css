@@ -1,101 +1,235 @@
+/* =====================================
+   MAIN PANEL
+===================================== */
+
 .panel {
-    background: #ffffff;
-    padding: 12px;
-
-    border: 1px solid #e1e1e1;
-    border-radius: 12px;
-
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10);
+    width: 100%;
     min-width: 0;
+    box-sizing: border-box;
+
+    padding: 18px;
+
+    background: #ffffff;
+    border: 1px solid #e3dfdc;
+    border-radius: 15px;
+
+    box-shadow:
+        0 4px 12px rgba(40, 30, 20, 0.07),
+        0 1px 3px rgba(0, 0, 0, 0.04);
 }
+
+/* =====================================
+   HEADER
+===================================== */
 
 .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 5px;
+    gap: 12px;
 
-    margin-bottom: 10px;
+    margin-bottom: 20px;
 }
 
 .header h2 {
     margin: 0;
-    font-size: 12px;
+
+    color: #252525;
+
+    font-size: 15px;
     font-weight: 700;
 }
 
-.header button {
-    border: 1px solid #eeeeee;
+/* =====================================
+   VIEW ALL BUTTON
+===================================== */
+
+.viewAll {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 7px 12px;
+
+    background: #fff0ee;
+    color: #d92323;
+
+    border: 1px solid #f1ceca;
     border-radius: 8px;
-    padding: 4px 8px;
 
-    background: #eeeeee;
-    color: #d92d2d;
+    text-decoration: none;
+    white-space: nowrap;
 
-    font-size: 9px;
-    cursor: pointer;
+    font-size: 10px;
+    font-weight: 600;
+
+    transition: 0.2s ease;
 }
 
-.reviewList {
-    background: linear-gradient(120deg, #ed2525, #d75b54);
-    padding: 10px;
-    border-radius: 9px;
-
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-
-    min-height: 142px;
-}
-
-.reviewItem {
-    display: flex;
-    gap: 8px;
+.viewAll:hover {
+    background: #e52525;
+    border-color: #e52525;
     color: #ffffff;
 }
 
+.viewAll:focus-visible {
+    outline: 3px solid rgba(229, 37, 37, 0.3);
+    outline-offset: 3px;
+}
+
+/* =====================================
+   REVIEW LIST
+===================================== */
+
+.reviewList {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    width: 100%;
+}
+
+/* =====================================
+   REVIEW ITEM
+===================================== */
+
+.reviewItem {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    min-width: 0;
+}
+
+/* =====================================
+   AVATAR
+===================================== */
+
 .avatar {
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
-
-    border-radius: 50%;
-    background: #ffffff;
-    color: #d92d2d;
-
     display: flex;
     align-items: center;
     justify-content: center;
 
-    font-size: 10px;
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+
+    background: #fdebec;
+    color: #c62828;
+
+    font-size: 13px;
     font-weight: 700;
 }
+
+/* =====================================
+   REVIEW CONTENT
+===================================== */
 
 .reviewContent {
     flex: 1;
     min-width: 0;
 }
 
-.reviewHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 5px;
-}
+.reviewContent strong {
+    display: block;
 
-.reviewHeader strong {
-    font-size: 9px;
-}
+    color: #252525;
 
-.rating {
-    color: #ffffff;
     font-size: 11px;
-    white-space: nowrap;
+    font-weight: 700;
+    line-height: 1.4;
 }
 
 .reviewContent p {
     margin: 3px 0 0;
-    font-size: 8px;
-    line-height: 1.4;
-    opacity: 0.95;
+
+    color: #777777;
+
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* =====================================
+   RATING
+===================================== */
+
+.rating {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    flex-shrink: 0;
+    min-width: 68px;
+    box-sizing: border-box;
+
+    padding: 7px 10px;
+
+    background: #fdebec;
+    color: #bd2525;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.star {
+    font-size: 13px;
+    line-height: 1;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 600px) {
+    .panel {
+        padding: 13px;
+    }
+
+    .header {
+        margin-bottom: 16px;
+    }
+
+    .header h2 {
+        font-size: 13px;
+    }
+
+    .reviewList {
+        gap: 15px;
+    }
+
+    .reviewItem {
+        gap: 9px;
+    }
+
+    .avatar {
+        width: 35px;
+        height: 35px;
+        font-size: 11px;
+    }
+
+    .reviewContent strong {
+        font-size: 10px;
+    }
+
+    .reviewContent p {
+        font-size: 9px;
+    }
+
+    .rating {
+        min-width: 60px;
+        padding: 6px 8px;
+        font-size: 10px;
+    }
+
+    .star {
+        font-size: 11px;
+    }
 }

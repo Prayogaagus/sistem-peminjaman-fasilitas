@@ -1,4 +1,5 @@
 
+import Link from "next/link";
 import styles from "./schedule.module.css";
 
 const schedules = [
@@ -21,7 +22,13 @@ export default function TodaySchedule() {
     <section className={styles.panel}>
       <div className={styles.header}>
         <h2>Jadwal hari ini</h2>
-        <button type="button">Lihat semua</button>
+
+        <Link
+          href="/Admin/JadwalFasilitas"
+          className={styles.viewAll}
+        >
+          Lihat semua
+        </Link>
       </div>
 
       <div className={styles.scheduleList}>

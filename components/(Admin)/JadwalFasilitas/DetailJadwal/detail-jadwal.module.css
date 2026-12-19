@@ -1,0 +1,456 @@
+/* =====================================
+   PAGE / MODAL OVERLAY
+===================================== */
+
+.page {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
+    padding: 20px;
+
+    background: rgba(25, 29, 36, 0.58);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    overflow: hidden;
+    animation: overlayEnter 0.2s ease;
+}
+
+.pageContent {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 760px;
+    max-height: 100%;
+    margin: auto;
+}
+
+/* =====================================
+   BREADCRUMB
+===================================== */
+
+.breadcrumb {
+    flex-shrink: 0;
+    margin-bottom: 10px;
+    padding-left: 3px;
+
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+}
+
+/* =====================================
+   DETAIL CARD
+===================================== */
+
+.detailCard {
+    width: 100%;
+    max-height: calc(100dvh - 75px);
+    box-sizing: border-box;
+    padding: 22px 22px 20px;
+
+    background: #ffffff;
+    border: 1px solid #e1e3e7;
+    border-radius: 17px;
+
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.20);
+
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    scrollbar-width: thin;
+    scrollbar-color: #c5c9d0 transparent;
+
+    animation: modalEnter 0.25s ease;
+}
+
+.detailCard::-webkit-scrollbar {
+    width: 6px;
+}
+
+.detailCard::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.detailCard::-webkit-scrollbar-thumb {
+    background: #c5c9d0;
+    border-radius: 10px;
+}
+
+.detailCard::-webkit-scrollbar-thumb:hover {
+    background: #aeb3bc;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+
+    border-bottom: 1px solid #e9eaed;
+}
+
+.header h1 {
+    margin: 0 0 5px;
+
+    color: #252525;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.header p {
+    margin: 0;
+
+    color: #777d86;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.closeButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+
+    border: 1px solid #e4e5e8;
+    border-radius: 9px;
+
+    background: #f7f7f8;
+    color: #555b64;
+
+    font-size: 16px;
+    text-decoration: none;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.closeButton:hover {
+    background: #fff0f0;
+    border-color: #f1caca;
+    color: #e52525;
+}
+
+.closeButton:focus-visible {
+    outline: 3px solid rgba(229, 37, 37, 0.2);
+    outline-offset: 2px;
+}
+
+/* =====================================
+   SUMMARY CARD
+===================================== */
+
+.summaryCard {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 20px;
+    padding: 17px 18px;
+
+    background: #f8f8f9;
+    border: 1px solid #e5e6e9;
+    border-left: 4px solid #e52525;
+    border-radius: 11px;
+}
+
+.summaryCard h2 {
+    margin: 0 0 14px;
+
+    color: #292929;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+.summaryInfo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.summaryItem {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.summaryLabel {
+    color: #858991;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.summaryValue {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: #383b40;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.summaryValue svg {
+    flex-shrink: 0;
+
+    color: #e52525;
+    font-size: 14px;
+}
+
+/* =====================================
+   DETAIL INFORMATION
+===================================== */
+
+.information {
+    width: 100%;
+    margin-bottom: 19px;
+}
+
+.information h3 {
+    margin: 0;
+    padding: 0 0 9px;
+
+    color: #292929;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.informationRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+
+    min-height: 39px;
+    box-sizing: border-box;
+
+    border-bottom: 1px solid #eceef0;
+
+    color: #737780;
+    font-size: 12px;
+}
+
+.informationRow span {
+    flex: 1;
+    min-width: 0;
+}
+
+.informationRow strong {
+    color: #33363b;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* =====================================
+   FACILITY IMAGE
+===================================== */
+
+.imageWrapper {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin: 21px 0 19px;
+
+    overflow: hidden;
+    border: 1px solid #e3e5e8;
+    border-radius: 11px;
+    box-sizing: border-box;
+
+    background: #f1f2f4;
+}
+
+.facilityImage {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    transition: transform 0.3s ease;
+}
+
+.imageWrapper:hover .facilityImage {
+    transform: scale(1.02);
+}
+
+/* =====================================
+   BACK BUTTON
+===================================== */
+
+.backButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 43px;
+    box-sizing: border-box;
+    padding: 11px 16px;
+
+    border: 1px solid #e52525;
+    border-radius: 9px;
+
+    background: #e52525;
+    color: #ffffff;
+
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.backButton:hover {
+    background: #c91e1e;
+    border-color: #c91e1e;
+    box-shadow: 0 3px 9px rgba(229, 37, 37, 0.18);
+}
+
+.backButton:focus-visible {
+    outline: 3px solid rgba(229, 37, 37, 0.22);
+    outline-offset: 3px;
+}
+
+/* =====================================
+   ANIMATION
+===================================== */
+
+@keyframes overlayEnter {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 600px) {
+    .page {
+        padding: 12px;
+    }
+
+    .detailCard {
+        max-height: calc(100dvh - 55px);
+        padding: 17px 16px;
+        border-radius: 14px;
+    }
+
+    .header {
+        margin-bottom: 16px;
+        padding-bottom: 13px;
+    }
+
+    .header h1 {
+        font-size: 19px;
+    }
+
+    .header p {
+        font-size: 11px;
+    }
+
+    .summaryCard {
+        padding: 14px;
+        margin-bottom: 17px;
+    }
+
+    .summaryCard h2 {
+        font-size: 16px;
+    }
+
+    .summaryInfo {
+        gap: 10px;
+    }
+
+    .summaryValue {
+        font-size: 11px;
+    }
+
+    .informationRow {
+        min-height: 38px;
+        font-size: 11px;
+    }
+
+    .informationRow strong {
+        font-size: 11px;
+    }
+
+    .imageWrapper {
+        aspect-ratio: 1.35 / 1;
+        margin: 18px 0;
+    }
+}
+
+@media (max-width: 360px) {
+    .summaryInfo {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .informationRow {
+        gap: 8px;
+    }
+}
+
+/* =====================================
+   REDUCED MOTION
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .page,
+    .detailCard,
+    .facilityImage,
+    .closeButton,
+    .backButton {
+        animation: none;
+        transition: none;
+    }
+}

@@ -1,0 +1,436 @@
+.page {
+    width: 100%;
+    min-height: calc(100vh - 40px);
+    box-sizing: border-box;
+    padding: 22px 16px 30px;
+    background: #faf8f5;
+    color: #292522;
+}
+
+.pageContent {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.backButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    color: #77716c;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.backButton:hover {
+    color: #e52525;
+}
+
+.pageHeader {
+    margin-bottom: 20px;
+}
+
+.pageEyebrow {
+    display: block;
+    margin-bottom: 7px;
+    color: #d92c2c;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.pageHeader h1 {
+    margin: 0 0 5px;
+    color: #282421;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.pageHeader p {
+    margin: 0;
+    color: #77716c;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.statusFilters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.filterButton {
+    min-height: 30px;
+    padding: 0 14px;
+    border: 1px solid #e2ddd7;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #55504b;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filterButton:hover {
+    border-color: #e52525;
+    color: #d92323;
+}
+
+.activeFilter {
+    border-color: #e52525;
+    background: #e52525;
+    color: #ffffff;
+}
+
+.activeFilter:hover {
+    background: #c91e1e;
+    color: #ffffff;
+}
+
+.historyCard {
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid #e9e5e0;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(45, 35, 25, 0.07);
+}
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 14px;
+}
+
+.cardHeader h2 {
+    margin: 0;
+    color: #302b27;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.historyCount {
+    color: #d52c2c;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.historyList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 12px 14px;
+}
+
+.historyItem {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #eeeae5;
+    border-radius: 13px;
+    background: #ffffff;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.historyItem:hover {
+    border-color: #e5d9d1;
+    box-shadow: 0 3px 12px rgba(45, 35, 25, 0.05);
+}
+
+.facilityImage {
+    flex: 0 0 90px;
+    width: 90px;
+    height: 68px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #eee6dc;
+}
+
+.facilityImage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.imagePlaceholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+    height: 100%;
+    color: #a69a8d;
+    font-size: 10px;
+}
+
+.imagePlaceholder svg {
+    font-size: 17px;
+}
+
+.bookingInformation {
+    flex: 1;
+    min-width: 0;
+}
+
+.bookingInformation h3 {
+    margin: 0 0 5px;
+    color: #302b27;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.bookingInformation p {
+    margin: 0;
+    color: #77716c;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.bookingCode {
+    display: inline-block;
+    margin-top: 5px;
+    color: #a19a93;
+    font-size: 9px;
+}
+
+.bookingSummary {
+    display: flex;
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 105px;
+}
+
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.statusOngoing {
+    background: #fff0df;
+    color: #a45a16;
+}
+
+.statusCompleted {
+    background: #e5f8ed;
+    color: #23834c;
+}
+
+.statusCancelled {
+    background: #f0f1f3;
+    color: #62666d;
+}
+
+.statusRejected {
+    background: #fde8e8;
+    color: #b83232;
+}
+
+.bookingSummary strong {
+    color: #292522;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.actionArea {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 95px;
+}
+
+.detailButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 13px;
+    border: 1px solid #e5e1dc;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #302b27;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.detailButton:hover {
+    border-color: #e52525;
+    background: #e52525;
+    color: #ffffff;
+}
+
+.emptyState {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    min-height: 220px;
+    padding: 25px;
+    color: #99918a;
+    text-align: center;
+}
+
+.emptyState svg {
+    margin-bottom: 12px;
+    font-size: 25px;
+}
+
+.emptyState h3 {
+    margin: 0 0 5px;
+    color: #39332e;
+    font-size: 13px;
+}
+
+.emptyState p {
+    margin: 0;
+    font-size: 11px;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    border-top: 1px solid #eeeae5;
+    color: #817a73;
+    font-size: 10px;
+}
+
+.paginationButtons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.paginationButtons button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    border: 1px solid #e5e1dc;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #625d58;
+    cursor: pointer;
+}
+
+.paginationButtons button:hover:not(:disabled) {
+    border-color: #e52525;
+    color: #e52525;
+}
+
+.paginationButtons button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+    .historyItem {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .facilityImage {
+        flex-basis: 75px;
+        width: 75px;
+        height: 60px;
+    }
+
+    .bookingInformation {
+        flex: 1;
+        min-width: 150px;
+    }
+
+    .bookingSummary {
+        align-items: flex-start;
+        min-width: 0;
+        margin-left: 87px;
+    }
+
+    .actionArea {
+        min-width: 0;
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .page {
+        padding: 18px 10px 24px;
+    }
+
+    .pageHeader h1 {
+        font-size: 23px;
+    }
+
+    .filterButton {
+        padding: 0 10px;
+        font-size: 9px;
+    }
+
+    .historyList {
+        padding: 0 8px 10px;
+    }
+
+    .historyItem {
+        gap: 9px;
+        padding: 10px;
+    }
+
+    .bookingInformation p {
+        font-size: 9px;
+    }
+
+    .bookingSummary {
+        margin-left: 84px;
+    }
+
+    .bookingSummary strong {
+        font-size: 12px;
+    }
+
+    .detailButton {
+        min-height: 30px;
+        padding: 0 10px;
+        font-size: 9px;
+    }
+
+    .pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .paginationButtons {
+        align-self: flex-end;
+    }
+}
+
