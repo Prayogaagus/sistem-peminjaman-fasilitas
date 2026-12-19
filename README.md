@@ -34,3 +34,33 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## PostgreSQL lokal PKPVenue
+
+Untuk instalasi baru, jalankan perintah berikut dari root proyek dengan Node.js 24 dan Docker Compose. PostgreSQL 16 tersedia pada port 55432 di loopback. Salin contoh konfigurasi hanya saat membuat lingkungan baru.
+
+```powershell
+Copy-Item .env.example .env
+docker compose up -d --wait
+npm ci
+npm run db:deploy
+npm run db:seed
+npx prisma validate
+npx prisma migrate status
+npm run db:studio
+```
+
+Pada mesin pengembangan ini sudah tersedia cluster PostgreSQL 18 di folder lokal `.pgdata` pada port yang sama. Bila memakai cluster tersebut, lewati langkah Docker. Untuk menyalakannya kembali atau menghentikannya setelah selesai:
+
+```powershell
+pg_ctl -D .pgdata -l .pgdata/server.log -w start
+pg_ctl -D .pgdata -m fast -w stop
+```
+
+Gunakan `npm run db:migrate -- --name nama_perubahan` untuk membuat migrasi pengembangan. Untuk deployment, pasang dependensi build (termasuk Prisma CLI) agar `postinstall` menghasilkan client, lalu jalankan `npm run db:deploy`. Aplikasi menggunakan `DATABASE_URL`. Jika memakai pooler, atur juga `DIRECT_URL` ke koneksi langsung untuk Prisma CLI.
+
+### Akun dan data demo
+
+Seed hanya untuk database lokal bernama `pkpvenue`. Email demo adalah `admin@example.test`, `peminjam1@example.test`, dan `peminjam2@example.test`. Kata sandi awal mengikuti `SEED_DEMO_PASSWORD` di lingkungan pengembangan (contoh lokal `DemoLokalPKP2026`). Menjalankan seed lagi mempertahankan kata sandi akun yang sudah ada.
+
+Seed memuat 24 tempat, tujuh contoh peminjaman pada Desember 2026, serta dua struk dan dua ulasan dari peminjaman selesai. Tiga FAQ yang masih menunggu jawaban resmi disimpan nonaktif. Data demo tidak diambil dari penyimpanan browser.
