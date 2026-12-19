@@ -8,12 +8,12 @@ import StatusPill, { type BookingStatus } from "../StatusPill";
 import BookingDetailModal, { type ProfileBooking } from "../BookingDetailModal";
 import ReceiptModal from "../ReceiptModal";
 import { gantiKataSandi, updateProfil } from "@/app/(Dashboard)/(User)/profil/actions";
-import type { PenggunaRow } from "@/lib/mock/types";
+import type { PenggunaRow } from "@/types/venue";
 import styles from "./ProfileDashboard.module.css";
 type Stat = { label: string; value: number; icon: "all"|"wait"|"active"|"done" };
 type Props = { user: PenggunaRow; bookings: ProfileBooking[]; stats: Stat[]; upcomingIds: string[] };
 const filters: Array<{ id: "semua"|BookingStatus; label: string }> = [{id:"semua",label:"Semua"},{id:"menunggu",label:"Menunggu"},{id:"disetujui",label:"Disetujui"},{id:"berlangsung",label:"Berlangsung"},{id:"ditolak",label:"Ditolak"},{id:"dibatalkan",label:"Dibatalkan"},{id:"selesai",label:"Selesai"}];
-const rupiah = (v: string) => new Intl.NumberFormat("id-ID", { style:"currency",currency:"IDR",maximumFractionDigits:0 }).format(Number(v));
+const rupiah = (v: number) => new Intl.NumberFormat("id-ID", { style:"currency",currency:"IDR",maximumFractionDigits:0 }).format(Number(v));
 const fmtDate = (v: string, options: Intl.DateTimeFormatOptions = { day:"numeric",month:"long",year:"numeric" }) => new Intl.DateTimeFormat("id-ID",{...options,timeZone:"UTC"}).format(new Date(`${v.slice(0,10)}T12:00:00Z`));
 export default function ProfileDashboard({ user, bookings, stats, upcomingIds }: Props) {
   const router=useRouter(), search=useSearchParams(), path=usePathname();
@@ -32,7 +32,7 @@ export default function ProfileDashboard({ user, bookings, stats, upcomingIds }:
   function editSettings(tab:"personal"|"password") { setSettingsTab(tab); settingsRef.current?.scrollIntoView({behavior:"smooth",block:"start"}); window.setTimeout(()=> (tab==="personal"?nameRef.current:oldPasswordRef.current)?.focus(),250); }
   function changeTab<T extends string>(event:KeyboardEvent<HTMLButtonElement>, ids:T[], current:T, set:(x:T)=>void) { if(!["ArrowRight","ArrowLeft"].includes(event.key))return; event.preventDefault(); const index=ids.indexOf(current); set(ids[(index+(event.key==="ArrowRight"?1:ids.length-1))%ids.length]); }
   function submitProfile(event:FormEvent<HTMLFormElement>){event.preventDefault(); const data=new FormData(event.currentTarget); const values={nama:String(data.get("nama")||""),email:String(data.get("email")||""),no_hp:String(data.get("no_hp")||"")}; startTransition(async()=>{const result=await updateProfil(values);setErrors(result.errors??{});setToast(result.message);if(result.ok)setProfile(current=>({...current,nama_lengkap:values.nama.trim(),email:values.email.trim(),no_hp:values.no_hp.trim()||null}));});}
-  function submitPassword(event:FormEvent<HTMLFormElement>){event.preventDefault();const data=new FormData(event.currentTarget);startTransition(async()=>{const result=await gantiKataSandi({lama:String(data.get("lama")||""),baru:String(data.get("baru")||""),ulangi:String(data.get("ulangi")||"")});setErrors(result.errors??{});setToast(result.message);if(result.ok)event.currentTarget.reset();});}
+  function submitPassword(event:FormEvent<HTMLFormElement>){event.preventDefault();const form=event.currentTarget;const data=new FormData(form);startTransition(async()=>{const result=await gantiKataSandi({lama:String(data.get("lama")||""),baru:String(data.get("baru")||""),ulangi:String(data.get("ulangi")||"")});setErrors(result.errors??{});setToast(result.message);if(result.ok)form.reset();});}
   const complete=(status:string)=>["disetujui","berlangsung","selesai"].includes(status);
   return <div className={styles.page}>
     <header className={styles.pageHeading}><p className={styles.eyebrow}>AKUN PEMINJAM</p><h1>Profil Saya</h1><p>Kelola informasi akun dan pantau peminjaman tempat Anda.</p></header>
@@ -54,7 +54,7 @@ export default function ProfileDashboard({ user, bookings, stats, upcomingIds }:
             </article>)}</div>
         </section>
         <section className={styles.panel} aria-labelledby="upcoming-title"><div className={styles.panelTitle}><div><p className={styles.eyebrow}>JANGAN LEWATKAN</p><h2 id="upcoming-title">Jadwal Mendatang</h2></div></div>
-          <div className={styles.upcomingList}>{bookings.filter(x=>upcomingIds.includes(x.peminjaman.id)).slice(0,5).map(({peminjaman:b,fasilitas})=><article className={styles.upcoming} key={b.id}><div className={styles.dateBox}><strong>{fmtDate(b.tanggal,{day:"2-digit"})}</strong><span>{fmtDate(b.tanggal,{month:"short"})}</span></div><div className={styles.upcomingText}><h3>{b.nama_acara}</h3><p>{fasilitas.nama}</p></div><span className={styles.upcomingTime}><Clock3 size={16}/>{b.jam_mulai.slice(0,5)}–{b.jam_selesai.slice(0,5)}</span></article>)}{!upcomingIds.length&&<div className={styles.empty}>Belum ada jadwal mendatang.</div>}</div>
+          <div className={styles.upcomingList}>{upcomingIds.flatMap(id=>bookings.filter(x=>x.peminjaman.id===id)).map(({peminjaman:b,fasilitas})=><article className={styles.upcoming} key={b.id}><div className={styles.dateBox}><strong>{fmtDate(b.tanggal,{day:"2-digit"})}</strong><span>{fmtDate(b.tanggal,{month:"short"})}</span></div><div className={styles.upcomingText}><h3>{b.nama_acara}</h3><p>{fasilitas.nama}</p></div><span className={styles.upcomingTime}><Clock3 size={16}/>{b.jam_mulai.slice(0,5)}–{b.jam_selesai.slice(0,5)}</span></article>)}{!upcomingIds.length&&<div className={styles.empty}>Belum ada jadwal mendatang.</div>}</div>
         </section>
         <section className={styles.panel} id="account-settings" ref={settingsRef} aria-labelledby="settings-title"><div className={styles.panelTitle}><div><p className={styles.eyebrow}>PREFERENSI</p><h2 id="settings-title">Pengaturan Akun</h2></div></div>
           <div className={styles.lineTabs} role="tablist" aria-label="Pengaturan akun">{([ ["personal","Informasi Pribadi"],["password","Kata Sandi"]] as const).map(([id,label])=><button key={id} type="button" role="tab" id={`setting-${id}`} aria-selected={settingsTab===id} aria-controls="settings-panel" tabIndex={settingsTab===id?0:-1} className={settingsTab===id?styles.lineActive:styles.lineTab} onClick={()=>setSettingsTab(id)} onKeyDown={e=>changeTab(e,["personal","password"],settingsTab,setSettingsTab)}>{label}</button>)}</div>

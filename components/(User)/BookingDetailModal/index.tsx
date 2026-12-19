@@ -4,11 +4,11 @@ import { CalendarDays, Clock3, MapPin, Users, Banknote, Tag, X } from "lucide-re
 import Modal from "../Modal";
 import StatusPill from "../StatusPill";
 import Button from "../Button";
-import type { PeminjamanRow, FasilitasRow, FotoFasilitasRow, JenisAcaraRow, StrukRow } from "@/lib/mock/types";
+import type { ProfileBooking } from "@/types/venue";
+export type { ProfileBooking } from "@/types/venue";
 import styles from "./BookingDetailModal.module.css";
-export type ProfileBooking = { peminjaman: PeminjamanRow; fasilitas: FasilitasRow; foto: FotoFasilitasRow | undefined; jenis_acara: JenisAcaraRow; struk: StrukRow | null };
 type Props = { item: ProfileBooking; onClose: () => void; onReceipt: () => void };
-const rupiah = (value: string) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value));
+const rupiah = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value));
 const date = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${value}T12:00:00Z`));
 export default function BookingDetailModal({ item, onClose, onReceipt }: Props) {
   const booking = item.peminjaman;

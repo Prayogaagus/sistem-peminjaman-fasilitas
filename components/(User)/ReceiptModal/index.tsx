@@ -6,7 +6,7 @@ import StatusPill from "../StatusPill";
 import type { ProfileBooking } from "../BookingDetailModal";
 import styles from "./ReceiptModal.module.css";
 type Props = { item: ProfileBooking; onClose: () => void };
-const money = (value: string) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value));
+const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value));
 const date = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${value}T12:00:00Z`));
 export default function ReceiptModal({ item, onClose }: Props) {
   const b = item.peminjaman; const receipt = item.struk;

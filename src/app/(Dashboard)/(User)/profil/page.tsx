@@ -1,23 +1,25 @@
-import { Suspense } from "react";
 import ProfileDashboard from "../../../../../components/(User)/ProfileDashboard";
-import { getProfileBookings, mockPeminjamanProfil, mockProfilPengguna } from "@/lib/mock/profil";
+import { getPenggunaSaatIni } from "@/lib/data/pengguna";
+import { getPeminjamanPengguna, getStatistikPengguna, getJadwalMendatang } from "@/lib/data/peminjaman";
+import { login, logout } from "./actions";
 import styles from "./page.module.css";
 
-export default function ProfilPage() {
-  // TODO: replace mock identity with the authenticated session, then filter every
-  // query by that user's id as in DATABASE.md section 5.
-  const user = mockProfilPengguna;
-  const rows = getProfileBookings(user.id);
-  const total = rows.length;
-  const count = (status: string) => rows.filter(({ peminjaman }) => peminjaman.status === status).length;
+export default async function ProfilPage({ searchParams }: { searchParams: Promise<{ masuk?: string }> }) {
+  const user = await getPenggunaSaatIni();
+  if (!user) return <section className={styles.login}><h1>Masuk sebagai peminjam</h1>
+    <form action={login}>
+      <label>Email<input type="email" name="email" autoComplete="username" required /></label>
+      <label>Kata sandi<input type="password" name="password" autoComplete="current-password" required /></label>
+      {(await searchParams).masuk === "gagal" && <p role="alert">Email atau kata sandi tidak sesuai.</p>}
+      <button type="submit">Masuk</button>
+    </form></section>;
+  const [rows, counts, upcomingIds] = await Promise.all([getPeminjamanPengguna(), getStatistikPengguna(), getJadwalMendatang()]);
   const stats = [
-    { label: "Total peminjaman", value: total, icon: "all" as const },
-    { label: "Menunggu persetujuan", value: count("menunggu"), icon: "wait" as const },
-    { label: "Peminjaman aktif", value: count("disetujui") + count("berlangsung"), icon: "active" as const },
-    { label: "Peminjaman selesai", value: count("selesai"), icon: "done" as const },
+    { label: "Total peminjaman", value: counts.total, icon: "all" as const },
+    { label: "Menunggu persetujuan", value: counts.menunggu, icon: "wait" as const },
+    { label: "Peminjaman aktif", value: counts.aktif, icon: "active" as const },
+    { label: "Peminjaman selesai", value: counts.selesai, icon: "done" as const },
   ];
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const upcomingIds = mockPeminjamanProfil.filter((row) => row.pengguna_id === user.id && row.status === "disetujui" && row.tanggal >= today)
-    .sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.jam_mulai.localeCompare(b.jam_mulai)).slice(0, 5).map((row) => row.id);
-  return <div className={styles.shell}><Suspense fallback={<div className={styles.loading}>Memuat profil…</div>}><ProfileDashboard user={user} bookings={rows} stats={stats} upcomingIds={upcomingIds}/></Suspense></div>;
+  return <div className={styles.shell}><ProfileDashboard user={user} bookings={rows} stats={stats} upcomingIds={upcomingIds}/>
+    <form className={styles.logout} action={logout}><button type="submit">Keluar dari akun</button></form></div>;
 }
