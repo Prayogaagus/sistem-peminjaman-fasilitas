@@ -1,0 +1,2 @@
+import styles from "./loading.module.css";
+export default function LoadingTempat(){return <div className={styles.page} aria-label="Memuat tempat"><div className={styles.head}><div/><div/><div/><div/><div/></div><div className={styles.results}><span>Memuat daftar tempat…</span><div className={styles.grid}>{Array.from({length:12},(_,index)=><article key={index} className={styles.card}><div className={styles.photo}/><div className={styles.line}/><div className={styles.title}/><div className={styles.meta}/></article>)}</div></div></div>}

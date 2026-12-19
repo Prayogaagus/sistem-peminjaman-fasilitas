@@ -1,0 +1,19 @@
+.calendar { width: 100%; max-width: 304px; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.header h3 { margin: 0; color: var(--pkp-ink); font-size: 16px; font-weight: 600; text-transform: capitalize; }
+.monthControls { display: flex; gap: 8px; }
+.monthControls button { display: grid; width: 28px; height: 28px; place-items: center; border: 0; border-radius: var(--pkp-r-input); background: transparent; color: var(--pkp-ink); cursor: pointer; }
+.monthControls button:hover { background: var(--pkp-orange-soft); color: var(--pkp-orange); }
+.monthControls button:focus-visible, .day:focus-visible { outline: 2px solid var(--pkp-orange); outline-offset: 1px; }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.weekday, .blank, .day { display: grid; width: 100%; aspect-ratio: 1; place-items: center; }
+.weekday { color: var(--pkp-subtle); font-size: 11px; font-weight: 500; }
+.day { border: 1px solid transparent; border-radius: var(--pkp-r-input); background: transparent; color: var(--pkp-text); font: 400 14px/1 var(--font-body), sans-serif; cursor: pointer; }
+.day:hover { background: var(--pkp-orange-soft); color: var(--pkp-orange-text); }
+.selected { background: var(--pkp-orange); color: var(--pkp-surface); font-weight: 700; }
+.selected:hover { background: var(--pkp-orange-dark); color: var(--pkp-surface); }
+.day:disabled { color: var(--pkp-booked-text); cursor: not-allowed; }
+.formCalendar { max-width: 396px; }
+.formCalendar .day { min-height: 44px; }
+@media (min-width: 1024px) { .formCalendar .day { min-height: 52px; } }
+@media (max-width: 639px) { .formCalendar { max-width: 100%; } .formCalendar .day { min-height: 0; } }
