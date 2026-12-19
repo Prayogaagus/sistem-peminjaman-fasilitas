@@ -64,3 +64,7 @@ Gunakan `npm run db:migrate -- --name nama_perubahan` untuk membuat migrasi peng
 Seed hanya untuk database lokal bernama `pkpvenue`. Email demo adalah `admin@example.test`, `peminjam1@example.test`, dan `peminjam2@example.test`. Kata sandi awal mengikuti `SEED_DEMO_PASSWORD` di lingkungan pengembangan (contoh lokal `DemoLokalPKP2026`). Menjalankan seed lagi mempertahankan kata sandi akun yang sudah ada.
 
 Seed memuat 24 tempat, tujuh contoh peminjaman pada Desember 2026, serta dua struk dan dua ulasan dari peminjaman selesai. Tiga FAQ yang masih menunggu jawaban resmi disimpan nonaktif. Data demo tidak diambil dari penyimpanan browser.
+
+### Sesi sementara peminjam
+
+Buka `/profil` dan masuk menggunakan akun peminjam seed. Konfigurasikan `SESSION_SECRET` dengan rahasia acak per lingkungan. Contoh pembangkitan: `openssl rand -base64 32`. Sesi kedaluwarsa setelah delapan jam. Perubahan profil atau kata sandi memperbarui sesi aktif dan membuat sesi lain untuk akun tersebut kedaluwarsa. Katalog, detail, dan FAQ dapat dibaca tanpa masuk. Pengiriman peminjaman persisten termasuk Fase C.
