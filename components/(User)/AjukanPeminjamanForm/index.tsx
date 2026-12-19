@@ -246,7 +246,7 @@ function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, ser
     if (Object.keys(errors).length) {
       const errorStep = errors.nama_peminjam || errors.no_hp || errors.email
         ? 1
-        : errors.nama_acara || errors.jenis_acara_id || errors.jumlah_peserta
+        : errors.nama_acara || errors.jenis_acara_id || errors.jumlah_peserta || errors.deskripsi_acara
           ? 2
           : errors.tanggal || errors.jam
             ? 3
@@ -291,9 +291,14 @@ function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, ser
           return;
         }
         const errors = result.errors ?? {};
+        if (result.reason === "conflict") {
+          setSelectedRange(selectedDate, -1, -1);
+          updateSchedule(selectedDate, -1, -1);
+          router.refresh();
+        }
         const failingStep = errors.nama_peminjam || errors.no_hp || errors.email
           ? 1
-          : errors.nama_acara || errors.jenis_acara_id || errors.jumlah_peserta
+          : errors.nama_acara || errors.jenis_acara_id || errors.jumlah_peserta || errors.deskripsi_acara
             ? 2
             : errors.tanggal || errors.jam
               ? 3
@@ -332,14 +337,12 @@ function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, ser
         <Stepper currentStep={state.currentStep} furthestStep={state.furthestStep} onStepChange={goToStep} />
         <FormCard
           busy={isSubmitting}
-          disabled={state.currentStep === 4}
           nextLabel={state.currentStep === 4 ? "Kirim Permohonan" : "Selanjutnya"}
           onBack={state.currentStep > 1 ? () => goToStep(state.currentStep - 1) : undefined}
           onNext={nextStep}
           step={state.currentStep}
           title={["Data Peminjam", "Data Acara", "Jadwal", "Tinjau & Kirim"][state.currentStep - 1]}
         >
-          {state.currentStep === 4 && <p role="status">Pengiriman permohonan belum tersedia. Draf Anda tersimpan di tab ini.</p>}
           {state.message ? <p className={styles.message} role="alert">{state.message}</p> : null}
           {state.currentStep === 1 ? (
             <div className={styles.fieldsStack}>
@@ -356,7 +359,7 @@ function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, ser
                 <SelectField error={state.errors.jenis_acara_id} id="jenis_acara_id" label="Jenis acara" onChange={(event) => updateField("jenis_acara_id", event.target.value)} options={eventOptions} placeholder="Pilih jenis acara" required value={state.jenis_acara_id} />
                 <TextField error={state.errors.jumlah_peserta} hint={`Maksimal ${detail.fasilitas.kapasitas} orang`} id="jumlah_peserta" inputMode="numeric" label="Jumlah peserta" min={1} onChange={(event) => updateField("jumlah_peserta", event.target.value)} placeholder="Masukkan jumlah" required type="number" value={state.jumlah_peserta} />
               </div>
-              <TextareaField id="deskripsi_acara" label="Deskripsi (opsional)" onChange={(event) => updateField("deskripsi_acara", event.target.value)} placeholder="Jelaskan tujuan dan gambaran acara Anda..." value={state.deskripsi_acara} />
+              <TextareaField error={state.errors.deskripsi_acara} id="deskripsi_acara" label="Deskripsi (opsional)" onChange={(event) => updateField("deskripsi_acara", event.target.value)} placeholder="Jelaskan tujuan dan gambaran acara Anda..." value={state.deskripsi_acara} />
             </div>
           ) : null}
 

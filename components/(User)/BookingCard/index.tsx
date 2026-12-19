@@ -129,9 +129,9 @@ export function BookingStateProvider({
   };
 
   const selectHour = (hour: number) => {
-    if (isUnavailable(hour)) return null;
     if (selectionMode === "range") {
       if (startHour < 0 || endHour >= 0) {
+        if (isUnavailable(hour)) return null;
         setStartHourValue(hour);
         setEndHourValue(-1);
         return { date: selectedDate, start: hour, end: -1 };
@@ -140,6 +140,7 @@ export function BookingStateProvider({
         setEndHourValue(hour);
         return { date: selectedDate, start: startHour, end: hour };
       }
+      if (isUnavailable(hour)) return null;
       setStartHourValue(hour);
       setEndHourValue(-1);
       return { date: selectedDate, start: hour, end: -1 };

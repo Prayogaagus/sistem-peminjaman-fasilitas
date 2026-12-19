@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import AjukanPeminjamanForm from "../../../../../../components/(User)/AjukanPeminjamanForm";
@@ -23,7 +24,11 @@ function hourValue(value?: string) {
   return match ? Number(match[1]) : -1;
 }
 
-export default async function AjukanPeminjamanPage({ searchParams }: PageProps) {
+export default function AjukanPeminjamanPage(props: PageProps) {
+  return <Suspense fallback={<p role="status">Memuat formulir…</p>}><AjukanPeminjaman {...props} /></Suspense>;
+}
+
+async function AjukanPeminjaman({ searchParams }: PageProps) {
   await connection();
   const query = await searchParams;
   const slug = query.fasilitas;

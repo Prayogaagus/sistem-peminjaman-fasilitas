@@ -1,9 +1,16 @@
 "use server";
 
-import type { PengajuanInput, PengajuanResult } from "@/types/venue";
+import { revalidatePath } from "next/cache";
+import { createPeminjaman } from "@/lib/data/peminjaman";
+import type { PengajuanInput } from "@/types/venue";
 
-// The transactional writer is introduced in Phase C.
-export async function submitPeminjaman(input: PengajuanInput): Promise<PengajuanResult> {
-  if (!input?.fasilitas) return { ok: false, reason: "validation", message: "Pilih fasilitas terlebih dahulu." };
-  return { ok: false, reason: "validation", message: "Pengiriman permohonan belum tersedia." };
+export async function submitPeminjaman(input: PengajuanInput) {
+  const result = await createPeminjaman(input);
+  if (result.ok) {
+    revalidatePath("/profil");
+    revalidatePath("/beranda");
+    revalidatePath("/tempat");
+    revalidatePath("/tempat/[slug]", "page");
+  }
+  return result;
 }

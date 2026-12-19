@@ -23,3 +23,9 @@ export function batasJam(value: string, opening: boolean) {
   const [hours, minutes] = value.split(":").map(Number);
   return hours + (opening && minutes > 0 ? 1 : 0);
 }
+
+export function waktuWIB(date: string, time: string) {
+  const midnight = Date.parse(date + "T00:00:00+07:00");
+  const [hour, minute, second = 0] = time.split(":").map(Number);
+  return new Date(midnight + ((hour * 60 + minute) * 60 + second) * 1000);
+}
