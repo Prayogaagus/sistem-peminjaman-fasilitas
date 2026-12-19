@@ -10,7 +10,7 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(target.hostname) || target.pat
   throw new Error("Seed demo ditujukan untuk database pkpvenue lokal.");
 }
 
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString, options: "-c TimeZone=UTC" }) });
 type Tx = Prisma.TransactionClient;
 const kategori = [
   ["gedung-aula", "Gedung & Aula"], ["taman", "Taman"],
