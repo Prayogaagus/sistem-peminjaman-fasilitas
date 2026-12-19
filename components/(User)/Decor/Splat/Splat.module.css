@@ -1,0 +1,6 @@
+.splat { position: absolute; z-index: 0; width: 140px; height: 96px; pointer-events: none; }
+.mark, .dot { fill: var(--pkp-orange); }
+.peachDot { fill: var(--pkp-peach); }
+.stroke { fill: none; stroke: var(--pkp-peach-light); stroke-linecap: round; stroke-width: 4px; }
+.mirrored { transform: scaleX(-1); }
+@media (max-width: 639px) { .splat { display: none; } }

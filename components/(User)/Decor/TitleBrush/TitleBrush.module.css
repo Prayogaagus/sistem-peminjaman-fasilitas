@@ -1,0 +1,2 @@
+.brush { position: absolute; z-index: 0; width: 286px; height: 18px; pointer-events: none; color: var(--pkp-peach-light); }
+@media (max-width: 639px) { .brush { width: 220px; } }

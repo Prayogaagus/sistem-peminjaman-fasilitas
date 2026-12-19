@@ -1,0 +1,5 @@
+.wrapper { position: relative; z-index: 0; width: 100%; height: 64px; pointer-events: none; }
+.wave { display: block; width: 100%; height: 100%; overflow: visible; }
+.wave path { fill: none; stroke: url(#pkp-wave-gradient); stroke-width: 1.5px; }
+.wave circle { fill: var(--pkp-orange); }
+.wave .peachDot { fill: var(--pkp-peach); }

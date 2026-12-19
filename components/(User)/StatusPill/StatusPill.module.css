@@ -1,0 +1,19 @@
+.pill {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  border-radius: var(--pkp-r-pill);
+  padding: 5px 12px;
+  font-family: var(--font-body), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.berlangsung { background: var(--pkp-st-berlangsung-bg); color: var(--pkp-st-berlangsung-fg); }
+.disetujui { background: var(--pkp-st-disetujui-bg); color: var(--pkp-st-disetujui-fg); }
+.menunggu { background: var(--pkp-st-menunggu-bg); color: var(--pkp-st-menunggu-fg); }
+.selesai { background: var(--pkp-st-selesai-bg); color: var(--pkp-st-selesai-fg); }
+.dibatalkan { background: var(--pkp-st-dibatalkan-bg); color: var(--pkp-st-dibatalkan-fg); }
+.ditolak { background: var(--pkp-st-ditolak-bg); color: var(--pkp-st-ditolak-fg); }

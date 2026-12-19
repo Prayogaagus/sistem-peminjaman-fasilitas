@@ -1,0 +1,92 @@
+.card {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  border-radius: var(--pkp-r-card);
+  background: var(--pkp-surface);
+  box-shadow: var(--pkp-shadow);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.card:hover { transform: translateY(-2px); box-shadow: var(--pkp-shadow-hover); }
+
+.link {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid var(--pkp-border);
+  border-radius: inherit;
+  padding: 10px 10px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 262 / 196;
+  overflow: hidden;
+  border-radius: calc(var(--pkp-r-input) + 2px);
+  background: var(--pkp-image-placeholder);
+}
+
+.image { object-fit: cover; }
+.rating { position: absolute; z-index: 1; top: 10px; left: 10px; display: inline-flex; min-height: 28px; align-items: center; gap: 5px; border-radius: var(--pkp-r-pill); background: var(--pkp-surface); padding: 5px 9px; color: var(--pkp-ink); box-shadow: var(--pkp-shadow); font-size: 12px; font-weight: 600; }
+.rating svg { fill: var(--pkp-star); color: var(--pkp-star); }
+
+.nameBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-inline: 6px;
+}
+
+.location {
+  margin: 0;
+  color: var(--pkp-subtle);
+  font-size: 12px;
+  letter-spacing: .08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.name {
+  margin: 0;
+  color: var(--pkp-ink);
+  font-family: var(--font-heading), sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--pkp-border);
+  padding: 12px 6px 0;
+  color: var(--pkp-muted);
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.price { display: inline-flex; gap: 2px; align-items: baseline; color: var(--pkp-ink); }
+.price strong { font-size: 14px; font-weight: 700; }
+.price span { color: var(--pkp-muted); }
+.capacity { display: inline-flex; align-items: center; gap: 5px; }
+.capacity svg { color: var(--pkp-muted); }
+.link:focus-visible { outline: 2px solid var(--pkp-orange); outline-offset: 3px; }
+
+@media (max-width: 639px) {
+  .meta { font-size: 14px; }
+  .price strong { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }

@@ -1,0 +1,4 @@
+.blob { position: absolute; z-index: 0; width: 270px; height: 270px; pointer-events: none; }
+.orange { color: var(--pkp-orange); }
+.peach { width: 64px; height: 64px; color: var(--pkp-peach); }
+@media (max-width: 639px) { .blob { width: 162px; height: 162px; } .peach { width: 40px; height: 40px; } }
