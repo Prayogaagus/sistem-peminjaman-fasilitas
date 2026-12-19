@@ -11,3 +11,5 @@ export async function getUlasanFasilitas(fasilitasId: number) {
   for (const { rating } of rows) counts[rating]++;
   return { ulasan, rating_distribution: [5, 4, 3, 2, 1].map(rating => ({ rating, jumlah: counts[rating] })) };
 }
+
+export { createUlasan, updateUlasan, sembunyikanUlasan } from "./mutasi-ulasan";

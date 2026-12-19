@@ -14,3 +14,21 @@
 .reason { background: var(--pkp-st-ditolak-bg); }
 .actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
 @media(max-width:639px) { .cover { height: 170px; } .content { padding: 22px 20px 28px; } .grid { grid-template-columns: 1fr 1fr; } .actions { flex-direction: column-reverse; } .actions>* { width: 100%; } }
+
+.reviewForm {
+  display: grid;
+  gap: .75rem;
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--pkp-border);
+  border-radius: var(--pkp-r-input);
+}
+.reviewForm label { display: grid; gap: .375rem; }
+.reviewForm select, .reviewForm textarea {
+  padding: .75rem;
+  border: 1px solid var(--pkp-border-strong);
+  border-radius: var(--pkp-r-input);
+  background: var(--pkp-surface);
+  color: var(--pkp-ink);
+  font: inherit;
+}

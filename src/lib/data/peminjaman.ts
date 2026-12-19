@@ -1,8 +1,9 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
-import type { ProfileBooking, Status } from "@/types/venue";
+import type { PengajuanResult, ProfileBooking, Status } from "@/types/venue";
 import { hariIniWIB, jamSQL, tanggalSQL } from "@/lib/waktu";
+import { buatPeminjamanUntukPeminjam } from "./transaksi-peminjaman";
 import { getPenggunaSaatIni } from "./pengguna";
 import { fotoDTO, fotoSelect } from "./fasilitas";
 
@@ -21,13 +22,15 @@ export async function getPeminjamanPengguna(status?: Status): Promise<ProfileBoo
       fasilitas: { select: { nama: true, slug: true, alamat: true, foto: { select: fotoSelect, take: 1,
         orderBy: [{ isCover: "desc" }, { sortOrder: "asc" }, { id: "asc" }] } } },
       jenisAcara: { select: { id: true, nama: true } }, struk: { select: strukSelect },
+      ulasan: { select: { rating: true, komentar: true, isVisible: true } },
     } });
   return rows.map(b => ({ peminjaman: { id: String(b.id), kode: b.kode, status: b.status, nama_peminjam: b.namaPeminjam,
     instansi: b.instansi, nama_acara: b.namaAcara, deskripsi_acara: b.deskripsiAcara, jumlah_peserta: b.jumlahPeserta,
     tanggal: tanggalSQL(b.tanggal), jam_mulai: jamSQL(b.jamMulai), jam_selesai: jamSQL(b.jamSelesai), durasi_jam: b.durasiJam,
     harga_per_jam: b.hargaPerJam, total_biaya: b.totalBiaya, alasan_penolakan: b.alasanPenolakan, alasan_pembatalan: b.alasanPembatalan },
     fasilitas: { nama: b.fasilitas.nama, slug: b.fasilitas.slug, alamat: b.fasilitas.alamat },
-    foto: b.fasilitas.foto[0] ? fotoDTO(b.fasilitas.foto[0]) : null, jenis_acara: b.jenisAcara, struk: b.struk && strukDTO(b.struk) }));
+    foto: b.fasilitas.foto[0] ? fotoDTO(b.fasilitas.foto[0]) : null, jenis_acara: b.jenisAcara, struk: b.struk && strukDTO(b.struk),
+    ulasan: b.ulasan && { rating: b.ulasan.rating, komentar: b.ulasan.komentar, tampil: b.ulasan.isVisible } }));
 }
 export async function getStatistikPengguna() {
   const user = await getPenggunaSaatIni();
@@ -48,3 +51,11 @@ export async function getStruk(peminjamanId: number) {
   const row = await prisma.struk.findFirst({ where: { peminjamanId, peminjaman: { penggunaId: Number(user.id) } }, select: strukSelect });
   return row && strukDTO(row);
 }
+
+export async function createPeminjaman(input: unknown): Promise<PengajuanResult> {
+  const user = await getPenggunaSaatIni();
+  if (!user) return { ok: false, reason: "validation", message: "Silakan masuk sebagai peminjam." };
+  return buatPeminjamanUntukPeminjam(Number(user.id), input);
+}
+
+export { ubahStatusPeminjaman } from "./status-peminjaman";

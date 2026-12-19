@@ -35,6 +35,7 @@ export type StrukRow = { nomor_struk: string; tanggal_terbit: string; subtotal: 
 export type ProfileBooking = {
   peminjaman: PeminjamanRow; fasilitas: Pick<FasilitasRow,"nama" | "slug" | "alamat">;
   foto: FotoFasilitasRow | null; jenis_acara: JenisAcaraRow; struk: StrukRow | null;
+  ulasan: { rating: number; komentar: string | null; tampil: boolean } | null;
 };
 export type PeminjamanBeranda = Pick<PeminjamanRow, "id" | "status" | "nama_acara" | "jumlah_peserta" | "tanggal" | "total_biaya"> & {
   fasilitas: { nama: string; slug: string; foto_sampul: FotoFasilitasRow | null };
