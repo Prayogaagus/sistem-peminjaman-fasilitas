@@ -5,16 +5,18 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { databaseTidakTersedia } from "@/lib/auth/database-error";
 import { authSecret } from "@/lib/auth/session";
 import { tujuanMasuk } from "@/lib/auth/destination";
 import { bolehMencobaMasuk } from "@/lib/auth/rate-limit";
-import { getPenggunaSaatIni, simpanSesi, keluar } from "@/lib/data/pengguna";
+import { simpanSesi, keluar } from "@/lib/data/pengguna";
 
 type State = { message?: string; errors?: Record<string, string>; values?: Record<string, string> };
 const emailSchema = z.string().trim().toLowerCase().max(160).pipe(z.email("Masukkan email yang valid."));
 const maxBcryptLength = (value: string) => Buffer.byteLength(value) <= 72;
 const passwordSchema = z.string().min(1).refine(maxBcryptLength);
 const read = (form: FormData, name: string) => String(form.get(name) ?? "");
+const unavailable = "Layanan akun sedang tidak tersedia. Coba lagi sebentar.";
 const invalidLogin = { message: "Email atau kata sandi salah" };
 // A cost-12 dummy hash keeps the same verification path for unknown accounts.
 const dummyHash = bcrypt.hashSync("akun-tidak-ada", 12);
@@ -23,21 +25,26 @@ const accountSelect = { id: true, role: true, updatedAt: true } as const;
 export async function masukAction(_state: State, form: FormData): Promise<State> {
   const email = read(form, "email").trim().toLowerCase().slice(0, 161);
   const password = read(form, "password");
-  if (!await bolehMencobaMasuk(email)) return { message: "Terlalu banyak percobaan. Coba lagi dalam 15 menit.", values: { email } };
-  if (!emailSchema.safeParse(email).success || !passwordSchema.safeParse(password).success) return { ...invalidLogin, values: { email } };
-  const account = await prisma.pengguna.findUnique({ where: { email }, select: {
-    ...accountSelect, isActive: true, passwordHash: true,
-  } });
-  const verified = await bcrypt.compare(password, account?.passwordHash ?? dummyHash);
-  if (!account?.isActive || !verified) return { ...invalidLogin, values: { email } };
+  try {
+    if (!await bolehMencobaMasuk(email)) return { message: "Terlalu banyak percobaan. Coba lagi dalam 15 menit.", values: { email } };
+    if (!emailSchema.safeParse(email).success || !passwordSchema.safeParse(password).success) return { ...invalidLogin, values: { email } };
+    const account = await prisma.pengguna.findUnique({ where: { email }, select: {
+      ...accountSelect, isActive: true, passwordHash: true,
+    } });
+    const verified = await bcrypt.compare(password, account?.passwordHash ?? dummyHash);
+    if (!account?.isActive || !verified) return { ...invalidLogin, values: { email } };
 
-  const [user] = await prisma.pengguna.updateManyAndReturn({ where: {
-    id: account.id, isActive: true, role: account.role, updatedAt: account.updatedAt,
-  }, data: { lastLoginAt: new Date(), updatedAt: account.updatedAt }, select: accountSelect });
-  if (!user) return { ...invalidLogin, values: { email } };
+    const [user] = await prisma.pengguna.updateManyAndReturn({ where: {
+      id: account.id, isActive: true, role: account.role, updatedAt: account.updatedAt,
+    }, data: { lastLoginAt: new Date(), updatedAt: account.updatedAt }, select: accountSelect });
+    if (!user) return { ...invalidLogin, values: { email } };
 
-  await simpanSesi(user, form.get("ingat") === "on");
-  redirect(tujuanMasuk(user.role, read(form, "next")));
+    await simpanSesi(user, form.get("ingat") === "on");
+    redirect(tujuanMasuk(user.role, read(form, "next")));
+  } catch (error) {
+    if (databaseTidakTersedia(error)) return { message: unavailable, values: { email } };
+    throw error;
+  }
 }
 
 const registerSchema = z.object({
@@ -70,6 +77,7 @@ export async function daftarAction(_state: State, form: FormData): Promise<State
     }, select: accountSelect });
     await simpanSesi(user);
   } catch (error) {
+    if (databaseTidakTersedia(error)) return { message: unavailable, values };
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return { errors: { email: "Email sudah terdaftar." }, values };
     }
@@ -79,6 +87,6 @@ export async function daftarAction(_state: State, form: FormData): Promise<State
 }
 
 export async function keluarAction() {
-  if (await getPenggunaSaatIni()) await keluar();
+  await keluar();
   redirect("/masuk");
 }

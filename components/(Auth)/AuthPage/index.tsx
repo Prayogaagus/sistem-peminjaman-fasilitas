@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ArrowLeft, Check, Star } from "lucide-react";
+import { databaseTidakTersedia } from "@/lib/auth/database-error";
 import { getFasilitasBySlug } from "@/lib/data/fasilitas";
 import AuthSwitch from "../AuthSwitch";
 import AuthForm from "./AuthForm";
@@ -9,7 +10,10 @@ import styles from "./AuthPage.module.css";
 
 export default async function AuthPage({ mode, next }: { mode: "masuk" | "daftar"; next?: string }) {
   await connection();
-  const venue = await getFasilitasBySlug("wilhelmina-park");
+  const venue = await getFasilitasBySlug("wilhelmina-park").catch((error: unknown) => {
+    if (!databaseTidakTersedia(error)) throw error;
+    return null;
+  });
   const photo = venue?.foto_fasilitas[0];
   const register = mode === "daftar";
   return <main className={styles.page}>
@@ -28,12 +32,12 @@ export default async function AuthPage({ mode, next }: { mode: "masuk" | "daftar
           <p className={styles.description}>Satu akun untuk menjelajahi venue, mengecek jadwal, dan mengajukan peminjaman secara online.</p>
           <ul>{["Cek jadwal langsung", "Ajukan dalam 4 langkah", "Struk digital"].map(text =>
             <li key={text}><Check size={16} aria-hidden="true" />{text}</li>)}</ul>
-          {venue && <figure className={styles.feature}>
-            <div className={styles.photo}><Image src={photo?.url ?? "/images/venue-placeholder.svg"} alt={photo?.teks_alt ?? venue.fasilitas.nama} fill sizes="320px" /></div>
-            <figcaption>{venue.fasilitas.nama}</figcaption>
-            {venue.fasilitas.jumlah_ulasan > 0 && <div className={styles.rating}><Star size={18} aria-hidden="true" />
+          <figure className={styles.feature}>
+            <div className={styles.photo}><Image src={photo?.url ?? "/images/venue-placeholder.svg"} alt={photo?.teks_alt ?? venue?.fasilitas.nama ?? ""} fill sizes="320px" /></div>
+            {venue && <figcaption>{venue.fasilitas.nama}</figcaption>}
+            {venue && venue.fasilitas.jumlah_ulasan > 0 && <div className={styles.rating}><Star size={18} aria-hidden="true" />
               <span><strong>{venue.fasilitas.rating_rata.toLocaleString("id-ID", { minimumFractionDigits: 1 })}</strong><br />{venue.fasilitas.jumlah_ulasan} ulasan</span></div>}
-          </figure>}
+          </figure>
         </aside>
         <section className={styles.card} aria-labelledby="auth-title">
           <AuthSwitch mode={mode} />
