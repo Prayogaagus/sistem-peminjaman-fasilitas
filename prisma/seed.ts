@@ -3,6 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { PrismaClient, type Prisma, type StatusPeminjaman } from "../src/generated/prisma/client";
+import { hariIniWIB } from "../src/lib/waktu";
 
 const connectionString = z.url().parse(process.env.DATABASE_URL);
 const target = new URL(connectionString);
@@ -135,7 +136,9 @@ async function seed(tx: Tx, passwordHash: string) {
           createdAt: [submittedAt, decisionAt, startAt, endAt][index],
         })) },
         slot: { create: ["ditolak", "dibatalkan"].includes(status) ? [] : [10, 11].map(jamSlot => ({ jamSlot, tanggalSlot: tanggal, fasilitasId: venue.id })) },
-        struk: status === "selesai" ? { create: { nomorStruk: kode, tanggalTerbit: tanggal, subtotal: total, total, createdAt: endAt } } : undefined,
+        struk: history.includes("disetujui")
+          ? { create: { nomorStruk: kode, tanggalTerbit: new Date(hariIniWIB(decisionAt)), subtotal: total, total, createdAt: decisionAt } }
+          : undefined,
         ulasan: status === "selesai" ? { create: { fasilitasId: venue.id, penggunaId: pengguna.id, rating: i === 3 ? 4 : 5, createdAt: endAt } } : undefined,
       },
     });

@@ -41,7 +41,7 @@ async function transition(tx: Tx, booking: Booking, next: Status, now: Date, cha
     peminjamanId: booking.id, statusDari: booking.status, statusKe: next, changedBy, catatan: alasan, createdAt: now,
   } });
   if (next === "dibatalkan" || next === "ditolak") await tx.slotPeminjaman.deleteMany({ where: { peminjamanId: booking.id } });
-  if (next === "selesai") await tx.struk.upsert({
+  if (next === "disetujui" || next === "selesai") await tx.struk.upsert({
     where: { peminjamanId: booking.id }, update: {},
     create: { peminjamanId: booking.id, nomorStruk: booking.kode, tanggalTerbit: new Date(hariIniWIB(now)),
       subtotal: booking.hargaPerJam * booking.durasiJam, biayaLayanan: booking.biayaLayanan, total: booking.totalBiaya },
