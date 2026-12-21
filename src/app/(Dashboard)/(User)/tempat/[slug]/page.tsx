@@ -28,7 +28,8 @@ async function DetailFasilitas({ params }: PageProps) {
     getFasilitasBySlug(slug), getPengaturan(), getAturanPeminjaman(prisma),
   ]);
   if (!detail) notFound();
-  const minBookingDate = tambahHari(hariIniWIB(), rules.min_pengajuan_hari_sebelum);
+  const today = hariIniWIB();
+  const minBookingDate = tambahHari(today, rules.min_pengajuan_hari_sebelum);
 
   const { fasilitas, foto_fasilitas: photos } = detail;
   const gallery = [...photos].sort((a, b) => a.urutan - b.urutan);
@@ -72,7 +73,7 @@ async function DetailFasilitas({ params }: PageProps) {
           </div>
         </header>
 
-        <BookingStateProvider initialDate={minBookingDate} closedSlots={detail.jadwal_ditutup} operatingHours={detail.jam_operasional} bookedSlots={detail.slot_peminjaman} maxDuration={rules.maks_durasi_jam} selectionMode="range">
+        <BookingStateProvider initialDate={today} closedSlots={detail.jadwal_ditutup} operatingHours={detail.jam_operasional} bookedSlots={detail.slot_peminjaman} maxDuration={rules.maks_durasi_jam} selectionMode="range">
           <div className={styles.contentGrid}>
             <div className={styles.details}>
               <section className={styles.contentSection}>
@@ -86,7 +87,7 @@ async function DetailFasilitas({ params }: PageProps) {
                   <div><h2>Kalender Ketersediaan</h2><p>Pilih tanggal dan jam yang tersedia untuk peminjaman.</p></div>
                   <span className={styles.openingHours}>{operatingLabel}</span>
                 </div>
-                <div className={styles.availabilityCard}><Calendar minDate={minBookingDate} /><TimeSlots /></div>
+                <div className={styles.availabilityCard}><Calendar minDate={today} /><TimeSlots /></div>
               </section>
 
               <section className={styles.contentSection}>
