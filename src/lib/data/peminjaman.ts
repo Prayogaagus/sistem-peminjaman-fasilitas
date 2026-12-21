@@ -8,6 +8,7 @@ import { getPenggunaSaatIni } from "./pengguna";
 import { fotoDTO, fotoSelect } from "./fasilitas";
 
 const strukSelect = { nomorStruk: true, tanggalTerbit: true, subtotal: true, biayaLayanan: true, total: true } as const;
+const statusDenganStruk: Status[] = ["disetujui", "berlangsung", "selesai"];
 function strukDTO(s: Prisma.StrukGetPayload<{ select: typeof strukSelect }>) {
   return { nomor_struk: s.nomorStruk, tanggal_terbit: tanggalSQL(s.tanggalTerbit), subtotal: s.subtotal, biaya_layanan: s.biayaLayanan, total: s.total };
 }
@@ -29,7 +30,8 @@ export async function getPeminjamanPengguna(status?: Status): Promise<ProfileBoo
     tanggal: tanggalSQL(b.tanggal), jam_mulai: jamSQL(b.jamMulai), jam_selesai: jamSQL(b.jamSelesai), durasi_jam: b.durasiJam,
     harga_per_jam: b.hargaPerJam, total_biaya: b.totalBiaya, alasan_penolakan: b.alasanPenolakan, alasan_pembatalan: b.alasanPembatalan },
     fasilitas: { nama: b.fasilitas.nama, slug: b.fasilitas.slug, alamat: b.fasilitas.alamat },
-    foto: b.fasilitas.foto[0] ? fotoDTO(b.fasilitas.foto[0]) : null, jenis_acara: b.jenisAcara, struk: b.struk && strukDTO(b.struk),
+    foto: b.fasilitas.foto[0] ? fotoDTO(b.fasilitas.foto[0]) : null, jenis_acara: b.jenisAcara,
+    struk: b.struk && statusDenganStruk.includes(b.status) ? strukDTO(b.struk) : null,
     ulasan: b.ulasan && { rating: b.ulasan.rating, komentar: b.ulasan.komentar, tampil: b.ulasan.isVisible } }));
 }
 export async function getStatistikPengguna() {
@@ -48,7 +50,10 @@ export async function getJadwalMendatang() {
 export async function getStruk(peminjamanId: number) {
   const user = await getPenggunaSaatIni();
   if (user?.role !== "peminjam") return null;
-  const row = await prisma.struk.findFirst({ where: { peminjamanId, peminjaman: { penggunaId: Number(user.id) } }, select: strukSelect });
+  const row = await prisma.struk.findFirst({
+    where: { peminjamanId, peminjaman: { penggunaId: Number(user.id), status: { in: statusDenganStruk } } },
+    select: strukSelect,
+  });
   return row && strukDTO(row);
 }
 
