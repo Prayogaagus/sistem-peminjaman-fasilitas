@@ -9,7 +9,7 @@ import Calendar from "../../../../../../components/(User)/Calendar";
 import TimeSlots from "../../../../../../components/(User)/TimeSlots";
 import ReviewSection from "../../../../../../components/(User)/ReviewSection";
 import { getFasilitasBySlug } from "@/lib/data/fasilitas";
-import { hariIniWIB, tambahHari } from "@/lib/waktu";
+import { hariIniWIB, tambahHari, waktuWIB } from "@/lib/waktu";
 import { getPengaturan } from "@/lib/data/pengaturan";
 import { getAturanPeminjaman } from "@/lib/data/aturan-peminjaman";
 import { prisma } from "@/lib/prisma";
@@ -28,8 +28,10 @@ async function DetailFasilitas({ params }: PageProps) {
     getFasilitasBySlug(slug), getPengaturan(), getAturanPeminjaman(prisma),
   ]);
   if (!detail) notFound();
-  const today = hariIniWIB();
+  const now = new Date();
+  const today = hariIniWIB(now);
   const minBookingDate = tambahHari(today, rules.min_pengajuan_hari_sebelum);
+  const earliestStartAt = Math.max(+now + 1, +waktuWIB(minBookingDate, "00:00"));
 
   const { fasilitas, foto_fasilitas: photos } = detail;
   const gallery = [...photos].sort((a, b) => a.urutan - b.urutan);
@@ -73,7 +75,7 @@ async function DetailFasilitas({ params }: PageProps) {
           </div>
         </header>
 
-        <BookingStateProvider initialDate={today} closedSlots={detail.jadwal_ditutup} operatingHours={detail.jam_operasional} bookedSlots={detail.slot_peminjaman} maxDuration={rules.maks_durasi_jam} selectionMode="range">
+        <BookingStateProvider initialDate={today} closedSlots={detail.jadwal_ditutup} operatingHours={detail.jam_operasional} bookedSlots={detail.slot_peminjaman} earliestStartAt={earliestStartAt} maxDuration={rules.maks_durasi_jam} selectionMode="range">
           <div className={styles.contentGrid}>
             <div className={styles.details}>
               <section className={styles.contentSection}>
@@ -100,7 +102,7 @@ async function DetailFasilitas({ params }: PageProps) {
                 {detail.aturan_fasilitas.length ? <ol className={styles.rules}>{detail.aturan_fasilitas.slice().sort((a, b) => a.urutan - b.urutan).map((rule) => <li key={rule.id}><span>{rule.urutan}</span><p>{rule.isi}</p></li>)}</ol> : <p className={styles.empty}>Informasi ketentuan belum tersedia.</p>}
               </section>
             </div>
-            <BookingCard settings={settings} biayaLayanan={detail.biaya_layanan} fasilitas={fasilitas} minDate={minBookingDate} />
+            <BookingCard settings={settings} biayaLayanan={rules.biaya_layanan} fasilitas={fasilitas} minDate={minBookingDate} />
           </div>
         </BookingStateProvider>
 
