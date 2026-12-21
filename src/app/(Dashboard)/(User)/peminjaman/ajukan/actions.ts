@@ -7,6 +7,7 @@ import type { PengajuanInput } from "@/types/venue";
 export async function submitPeminjaman(input: PengajuanInput) {
   const result = await createPeminjaman(input);
   if (result.ok) {
+    revalidatePath("/Admin", "layout");
     revalidatePath("/profil");
     revalidatePath("/beranda");
     revalidatePath("/tempat");

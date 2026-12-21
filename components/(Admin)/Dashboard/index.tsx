@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FaMagnifyingGlass } from "react-icons/fa6";
 
 import StatisticsCards from "./StatisticsCard";
@@ -12,24 +12,13 @@ import AddFacilityModal from "./TambahFasilitas";
 
 import styles from "./dashboard.module.css";
 
-export default function Dashboard() {
+import type { dashboardAdmin } from "@/lib/data/admin/peminjaman";
+import type { FacilityOptions } from "../KelolaFasilitas/types";
+
+export default function Dashboard({ data, options }: { data: Awaited<ReturnType<typeof dashboardAdmin>>; options: FacilityOptions }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [dateLabel, setDateLabel] = useState("");
-
-  // Menampilkan tanggal saat ini
-  useEffect(() => {
-    const today = new Date();
-
-    const formattedDate = new Intl.DateTimeFormat("id-ID", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(today);
-
-    setDateLabel(formattedDate);
-  }, []);
+  const dateLabel = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(data.today));
 
   return (
     <main className={styles.dashboard}>
@@ -83,23 +72,23 @@ export default function Dashboard() {
       </section>
 
       {/* STATISTICS */}
-      <StatisticsCards />
+      <StatisticsCards stats={data.stats} />
 
       {/* MAIN CONTENT */}
       <div className={styles.dashboardContent}>
         <div className={styles.bookingsSection}>
-          <RecentBookings searchQuery={searchQuery} />
+          <RecentBookings bookings={data.bookings} searchQuery={searchQuery} />
         </div>
 
         <div className={styles.dashboardSidebar}>
-          <TodaySchedule />
-          <RecentReviews />
+          <TodaySchedule schedules={data.schedules} />
+          <RecentReviews reviews={data.reviews} />
         </div>
       </div>
 
       {/* ADD FACILITY MODAL */}
       {isModalOpen && (
-        <AddFacilityModal
+        <AddFacilityModal options={options}
           onClose={() => setIsModalOpen(false)}
         />
       )}

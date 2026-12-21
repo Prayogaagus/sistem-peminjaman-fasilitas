@@ -3,32 +3,54 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { simpanJadwalAdmin } from "@/app/(Dashboard)/Admin/actions";
+import type { jadwalAdmin } from "@/lib/data/admin/fasilitas";
+import { HoursFields, readHours } from "../../KelolaFasilitas/FacilityFields";
 import styles from "./atur-ketersediaan.module.css";
 
 type AturKetersediaanProps = {
-  onClose: () => void;
+  onClose?: () => void;
+  facilities: Awaited<ReturnType<typeof jadwalAdmin>>;
+  today: string;
 };
 
 export default function AturKetersediaan({
-  onClose,
+  onClose, facilities, today,
 }: AturKetersediaanProps) {
-  const [facility, setFacility] = useState("Lapangan Basket");
-  const [startDate, setStartDate] = useState("2026-10-17");
-  const [endDate, setEndDate] = useState("2026-10-17");
+  const router = useRouter();
+  const close = onClose ?? (() => router.replace("/Admin/JadwalFasilitas"));
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [facility, setFacility] = useState(String(facilities[0]?.id ?? ""));
+  const selected = facilities.find(row => String(row.id) === facility);
+  const [closure, setClosure] = useState("");
+  const [startDate, setStartDate] = useState(today);
+  const [endDate, setEndDate] = useState(today);
   const [startTime, setStartTime] = useState("18:00");
   const [endTime, setEndTime] = useState("19:00");
   const [status, setStatus] = useState("blocked");
-  const [note, setNote] = useState("Perawatan Lapangan");
+  const [note, setNote] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    // Penyimpanan jadwal akan dihubungkan ke data aplikasi pada tahap berikutnya.
-    alert("Form Atur Ketersediaan berhasil diisi.");
+    if (busy) return;
+    const id = Number(facility);
+    const input = status === "blocked" ? { mode: "closure", id, startDate, endDate, startTime, endTime, note }
+      : status === "available" ? { mode: "remove", id, closure: Number(closure) }
+      : { mode: "weekly", id, hours: readHours(new FormData(event.currentTarget)) };
+    setBusy(true);
+    try {
+      const result = await simpanJadwalAdmin(input);
+      if (result.ok) close();
+      else setMessage(result.message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div className={styles.overlay} onClick={close}>
       <div
         className={styles.formContainer}
         onClick={(event) => event.stopPropagation()}
@@ -44,7 +66,7 @@ export default function AturKetersediaan({
             <button
               type="button"
               className={styles.closeButton}
-              onClick={onClose}
+              onClick={close}
               aria-label="Tutup popup"
             >
               ×
@@ -58,29 +80,14 @@ export default function AturKetersediaan({
             <select
               id="facility"
               value={facility}
-              onChange={(event) => setFacility(event.target.value)}
+              onChange={(event) => { setFacility(event.target.value); setClosure(""); setMessage(""); }}
               required
             >
-              <option value="Lapangan Basket">Lapangan Basket</option>
-              <option value="Taman Merdeka">Taman Merdeka</option>
-              <option value="Gor Depati Bahrein">
-                Gor Depati Bahrein
-              </option>
-              <option value="Taman Sari">Taman Sari</option>
-              <option value="Taman Mini">Taman Mini</option>
-              <option value="Lapangan Futsal">Lapangan Futsal</option>
-              <option value="Lapangan Golf Girimaya">
-                Lapangan Golf Girimaya
-              </option>
-              <option value="Taman Wihelmina">Taman Wihelmina</option>
-
-              {/* 
-              <option value="Gor Sahabudin">Gor Sahabudin</option>
-              <option value="Lapangan Tenis">Lapangan Tenis</option>
-              */}
+              {facilities.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
             </select>
           </div>
 
+          {status === "blocked" && <>
           {/* Tanggal */}
           <div className={styles.formGrid}>
             <div className={styles.formGroup}>
@@ -136,6 +143,7 @@ export default function AturKetersediaan({
             </div>
           </div>
 
+          </>}
           {/* Status jadwal */}
           <fieldset className={styles.statusGroup}>
             <legend>Status jadwal</legend>
@@ -149,7 +157,7 @@ export default function AturKetersediaan({
                 onChange={(event) => setStatus(event.target.value)}
               />
 
-              <span>Tersedia untuk dipinjam</span>
+              <span>Buka kembali jadwal yang ditutup</span>
             </label>
 
             <label className={styles.statusOption}>
@@ -163,26 +171,46 @@ export default function AturKetersediaan({
 
               <span>Blokir (Tidak bisa dipinjam)</span>
             </label>
+            <label className={styles.statusOption}>
+              <input type="radio" name="status" value="weekly" checked={status === "weekly"}
+                onChange={event => setStatus(event.target.value)} />
+              <span>Ubah jam operasional mingguan</span>
+            </label>
           </fieldset>
 
-          {/* Catatan */}
+          {status === "weekly" && selected && <HoursFields key={facility} hours={selected.hours} />}
+          {status === "available" && <label className={styles.formGroup}>Penutupan yang akan dibuka
+            <select value={closure} onChange={event => setClosure(event.target.value)} required>
+              <option value="" disabled>Pilih penutupan</option>
+              {selected?.closures.map(row => {
+                const format = (date: string) => new Date(date).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
+                return <option key={row.id} value={row.id}>{format(row.from)} – {format(row.to)} · {row.note}</option>;
+              })}
+            </select>
+          </label>}
+          {status === "blocked" && (
           <div className={styles.formGroup}>
             <label htmlFor="note">Alasan / Catatan</label>
 
             <textarea
               id="note"
               rows={4}
+              required
+              maxLength={200}
               placeholder="Masukkan alasan atau catatan..."
               value={note}
               onChange={(event) => setNote(event.target.value)}
             />
           </div>
 
+          )}
+          {message && <p role="alert" className={styles.formGroup}>{message.split("\n").map((line, i) => <span key={i}>{line}<br /></span>)}</p>}
           {/* Tombol */}
           <div className={styles.formActions}>
             <button
               type="submit"
               className={styles.saveButton}
+              disabled={busy || !selected}
             >
               Simpan Jadwal
             </button>
@@ -190,7 +218,7 @@ export default function AturKetersediaan({
             <button
               type="button"
               className={styles.cancelButton}
-              onClick={onClose}
+              onClick={close}
             >
               Batal
             </button>

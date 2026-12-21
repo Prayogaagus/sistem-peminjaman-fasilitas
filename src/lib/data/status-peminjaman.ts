@@ -1,27 +1,37 @@
 import "server-only";
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { kesalahanAlasanAdmin, tujuanStatusAdmin, type TujuanStatusAdmin } from "@/lib/status-peminjaman-admin";
 import type { Status } from "@/types/venue";
-import { hariIniWIB, tambahHari, tanggalSQL, waktuWIB, WIB } from "@/lib/waktu";
+import { hariIniWIB, hariISO, jamSQL, tambahHari, tanggalSQL, waktuWIB, WIB } from "@/lib/waktu";
 import { getAturanPeminjaman } from "./aturan-peminjaman";
+import { kunciFasilitas } from "./kunci-fasilitas";
 
 const bookingSelect = {
-  id: true, kode: true, penggunaId: true, status: true, tanggal: true, jamMulai: true, jamSelesai: true,
-  hargaPerJam: true, durasiJam: true, biayaLayanan: true, totalBiaya: true,
+  id: true, kode: true, penggunaId: true, fasilitasId: true, status: true, tanggal: true, jamMulai: true, jamSelesai: true,
+  hargaPerJam: true, durasiJam: true, biayaLayanan: true, totalBiaya: true, fasilitas: { select: { slug: true } },
 } as const;
 type Booking = Prisma.PeminjamanGetPayload<{ select: typeof bookingSelect }>;
 type Tx = Prisma.TransactionClient;
-type Change = { id: number; status: "disetujui" | "ditolak" | "dibatalkan"; alasan?: string };
-type Result = { ok: true } | { ok: false; message: string };
+type Change = { id: number; alasan?: string } & (
+  { status: TujuanStatusAdmin; statusSebelumnya: Status } | { status: "dibatalkan"; statusSebelumnya?: never }
+);
+type Result = { ok: true; kode: string; slug: string; status: Status } | { ok: false; message: string };
 const unavailable = { ok: false, message: "Peminjaman tidak dapat diubah." } as const;
+const stale = { ok: false, message: "Status sudah diubah, muat ulang halaman" } as const;
 
-async function transition(tx: Tx, booking: Booking, next: Status, now: Date, changedBy: number | null, alasan?: string) {
+async function transition(tx: Tx, booking: Booking, next: Status, now: Date, changedBy: number | null, alasan?: string, admin = false) {
   const updated = await tx.peminjaman.updateMany({
     where: { id: booking.id, status: booking.status },
     data: {
       status: next,
-      ...((next === "disetujui" || next === "ditolak") && { processedBy: changedBy, processedAt: now }),
-      ...(next === "ditolak" && { alasanPenolakan: alasan }),
+      ...(admin && {
+        processedBy: changedBy, processedAt: now,
+        alasanPenolakan: next === "ditolak" ? alasan : null,
+        alasanPembatalan: next === "dibatalkan" ? alasan : null,
+        cancelledAt: next === "dibatalkan" ? now : null,
+        catatanAdmin: next === "disetujui" || next === "menunggu" ? alasan ?? null : null,
+      }),
       ...(next === "dibatalkan" && { alasanPembatalan: alasan, cancelledAt: now }),
     },
   });
@@ -39,38 +49,96 @@ async function transition(tx: Tx, booking: Booking, next: Status, now: Date, cha
   return true;
 }
 
+function slotJadwal(booking: Booking) {
+  const start = booking.jamMulai.getUTCHours();
+  const end = booking.jamSelesai.getUTCHours() + (booking.jamSelesai.getUTCMinutes() ? 1 : 0);
+  return { start, end };
+}
+
+async function bentrokSlot(tx: Tx, booking: Booking) {
+  const { start, end } = slotJadwal(booking);
+  const slots = await tx.slotPeminjaman.findMany({
+    where: { fasilitasId: booking.fasilitasId, tanggalSlot: booking.tanggal, jamSlot: { gte: start, lt: end }, peminjamanId: { not: booking.id } },
+    select: { peminjaman: { select: { kode: true, namaAcara: true } } }, orderBy: { jamSlot: "asc" },
+  });
+  return [...new Set(slots.map(({ peminjaman }) => `${peminjaman.kode} (${peminjaman.namaAcara})`))];
+}
+
+function konflik(rincian: string[]) {
+  return { ok: false, message: ["Jam sudah dipesan/ditutup", ...rincian].join(". ") } as const;
+}
+
+class SlotBerbenturan extends Error {
+  constructor(readonly booking: Booking) { super("Slot peminjaman berbenturan"); }
+}
+
 // Call only with an actor authenticated by the server. The role is read from PostgreSQL.
 export async function ubahStatusPeminjaman(penggunaId: number, change: Change): Promise<Result> {
-  return prisma.$transaction(async tx => {
-    const [actor, booking] = await Promise.all([
-      tx.pengguna.findFirst({ where: { id: penggunaId, isActive: true }, select: { role: true } }),
-      tx.peminjaman.findUnique({ where: { id: change.id }, select: bookingSelect }),
-    ]);
-    if (!actor || !booking || (actor.role !== "admin" && booking.penggunaId !== penggunaId)) return unavailable;
-    const { status } = change;
-    const alasan = change.alasan?.trim() || undefined;
-    if (alasan && alasan.length > 300) return { ok: false, message: "Alasan maksimal 300 karakter." };
-    const now = new Date();
-    switch (status) {
-      case "disetujui":
-      case "ditolak":
-        if (actor.role !== "admin" || booking.status !== "menunggu") return unavailable;
-        if (status === "ditolak" && !alasan) return { ok: false, message: "Alasan penolakan wajib diisi." };
-        break;
-      case "dibatalkan": {
-        if (booking.status !== "menunggu" && booking.status !== "disetujui") return unavailable;
+  try {
+    return await prisma.$transaction(async tx => {
+      const viaAdmin = change.statusSebelumnya !== undefined;
+      if (viaAdmin) {
+        const target = await tx.peminjaman.findUnique({ where: { id: change.id }, select: { fasilitasId: true } });
+        if (!target || !await kunciFasilitas(tx, target.fasilitasId)) return unavailable;
+      }
+      const actor = await tx.pengguna.findFirst({ where: { id: penggunaId, isActive: true }, select: { role: true } });
+      const booking = await tx.peminjaman.findUnique({ where: { id: change.id }, select: bookingSelect });
+      if (!actor || !booking) return unavailable;
+      const { status } = change;
+      const alasan = change.alasan?.trim() || undefined;
+      if (alasan && alasan.length > 300) return { ok: false, message: "Alasan maksimal 300 karakter." };
+      const now = new Date();
+      const date = tanggalSQL(booking.tanggal);
+      const pulihkanSlot = viaAdmin && (booking.status === "ditolak" || booking.status === "dibatalkan");
+
+      if (viaAdmin) {
+        if (actor.role !== "admin") return unavailable;
+        if (booking.status !== change.statusSebelumnya) return stale;
+        if (!tujuanStatusAdmin[booking.status].includes(status)) return unavailable;
+        const error = kesalahanAlasanAdmin(status, alasan ?? "");
+        if (error) return { ok: false, message: error };
+
+        if (status === "disetujui" || pulihkanSlot) {
+          const venue = await tx.fasilitas.findUnique({ where: { id: booking.fasilitasId }, select: {
+            status: true, jamOperasional: { where: { hari: hariISO(date), isOpen: true }, select: { jamBuka: true, jamTutup: true } },
+            jadwalDitutup: { where: { startAt: { lt: waktuWIB(date, jamSQL(booking.jamSelesai)) },
+              endAt: { gt: waktuWIB(date, jamSQL(booking.jamMulai)) } }, select: { alasan: true }, orderBy: { startAt: "asc" }, take: 1 },
+          } });
+          const bentrok = await bentrokSlot(tx, booking);
+          const hours = venue?.jamOperasional[0];
+          const ditutup = venue?.jadwalDitutup[0];
+          if (ditutup) bentrok.push(ditutup.alasan ? `Penutupan: ${ditutup.alasan}` : "Jadwal ditutup oleh admin");
+          if (bentrok.length) return konflik(bentrok);
+          if (venue?.status !== "aktif" || !hours || hours.jamBuka > booking.jamMulai || hours.jamTutup < booking.jamSelesai) {
+            return konflik(["Jadwal berada di luar jam operasional fasilitas"]);
+          }
+        }
+      } else {
+        if (booking.penggunaId !== penggunaId || (booking.status !== "menunggu" && booking.status !== "disetujui")) return unavailable;
         const { batas_pembatalan_hari } = await getAturanPeminjaman(tx);
-        const date = tanggalSQL(booking.tanggal);
-        if (date < tambahHari(hariIniWIB(now), batas_pembatalan_hari) || waktuWIB(date, booking.jamMulai.toISOString().slice(11, 19)) <= now) {
+        if (date < tambahHari(hariIniWIB(now), batas_pembatalan_hari) || waktuWIB(date, jamSQL(booking.jamMulai)) <= now) {
           return { ok: false, message: "Batas waktu pembatalan sudah lewat." };
         }
-        break;
       }
-      default:
-        return unavailable;
-    }
-    return await transition(tx, booking, status, now, penggunaId, alasan) ? { ok: true } : unavailable;
-  });
+
+      if (!await transition(tx, booking, status, now, penggunaId, alasan, viaAdmin)) return viaAdmin ? stale : unavailable;
+      if (pulihkanSlot) {
+        const { start, end } = slotJadwal(booking);
+        try {
+          await tx.slotPeminjaman.createMany({ data: Array.from({ length: end - start }, (_, offset) => ({
+            peminjamanId: booking.id, fasilitasId: booking.fasilitasId, tanggalSlot: booking.tanggal, jamSlot: start + offset,
+          })) });
+        } catch (error) {
+          if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") throw new SlotBerbenturan(booking);
+          throw error;
+        }
+      }
+      return { ok: true, kode: booking.kode, slug: booking.fasilitas.slug, status };
+    });
+  } catch (error) {
+    if (error instanceof SlotBerbenturan) return konflik(await bentrokSlot(prisma, error.booking));
+    throw error;
+  }
 }
 
 export async function sinkronkanStatusPeminjaman(now = new Date()) {

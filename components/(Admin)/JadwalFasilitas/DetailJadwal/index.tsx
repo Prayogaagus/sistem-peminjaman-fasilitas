@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -16,18 +16,13 @@ import {
 
 import styles from "./detail-jadwal.module.css";
 
-export default function DetailJadwal() {
+const subscribe = () => () => {};
+export default function DetailJadwal({ schedule }: {
+    schedule: { facility: string; date: string; shortDate: string; time: string; duration: string; image: string | null };
+}) {
+    const mounted = useSyncExternalStore(subscribe, () => true, () => false);
     const router = useRouter();
 
-    // Data sementara untuk tampilan detail jadwal
-    const schedule = {
-        facility: "Taman Merdeka",
-        date: "2 Oktober 2026",
-        shortDate: "2 Okt 2026",
-        time: "07:30 - 09:30",
-        duration: "2 Jam",
-        image: "/assets/Taman Merdeka.jpg",
-    };
 
     // Mengunci scroll halaman belakang selama modal terbuka
     useEffect(() => {
@@ -62,6 +57,8 @@ export default function DetailJadwal() {
     function handleCardClick(event: MouseEvent<HTMLElement>) {
         event.stopPropagation();
     }
+
+    if (!mounted) return null;
 
     return createPortal(
         <main
@@ -161,13 +158,13 @@ export default function DetailJadwal() {
 
                     {/* Foto Fasilitas */}
                     <div className={styles.imageWrapper}>
-                        <Image
+                        {schedule.image && <Image
                             src={schedule.image}
                             alt={`Foto ${schedule.facility}`}
                             width={700}
                             height={600}
                             className={styles.facilityImage}
-                        />
+                        />}
                     </div>
 
                     {/* Tombol Kembali */}

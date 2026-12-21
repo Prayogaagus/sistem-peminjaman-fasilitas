@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useRouter } from "next/navigation";
 import { CalendarDays, Clock3 } from "lucide-react";
 import Calendar from "../Calendar";
+import Button from "../Button";
 import FormCard from "../FormCard";
 import { SelectField, TextField, TextareaField } from "../Field";
 import ReviewTable from "../ReviewTable";
@@ -87,6 +88,9 @@ function makeInitialState(props: Props): FormState {
 function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, serviceFee, user, initialDate, initialStartHour, initialEndHour }: Props) {
   const router = useRouter();
   const storageKey = `pkp-ajukan-draft-v2:${user.id}:${detail.fasilitas.slug}`;
+  const incomingSchedule = initialStartHour >= 0 && initialEndHour > initialStartHour
+    ? `${initialDate}/${initialStartHour}/${initialEndHour}`
+    : null;
   const getDraftSnapshot = useCallback(() => {
     try {
       return sessionStorage.getItem(storageKey) ?? "";
@@ -101,12 +105,11 @@ function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, ser
     });
     if (!draftSnapshot || draftSnapshot === serverDraftSnapshot) return initial;
     try {
-      const draft = JSON.parse(draftSnapshot) as Partial<FormState> & { facilitySlug?: string; version?: number };
+      const draft = JSON.parse(draftSnapshot) as Partial<FormState> & { facilitySlug?: string; version?: number; incomingSchedule?: string | null };
       if (draft.version !== 1 || draft.facilitySlug !== detail.fasilitas.slug) return initial;
-      const savedDate = typeof draft.tanggal === "string" && draft.tanggal >= minDate
-        ? draft.tanggal
-        : initial.tanggal;
-      const savedDateIsValid = typeof draft.tanggal === "string" && draft.tanggal >= minDate;
+      const hasNewSchedule = incomingSchedule !== null && draft.incomingSchedule !== incomingSchedule;
+      const savedDate = !hasNewSchedule && typeof draft.tanggal === "string" && draft.tanggal >= minDate
+        ? draft.tanggal : undefined;
       return {
         ...initial,
         currentStep: Math.max(1, Math.min(4, Number(draft.currentStep) || 1)),
@@ -118,15 +121,15 @@ function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, ser
         jenis_acara_id: typeof draft.jenis_acara_id === "string" ? draft.jenis_acara_id : "",
         jumlah_peserta: typeof draft.jumlah_peserta === "string" ? draft.jumlah_peserta : "",
         deskripsi_acara: typeof draft.deskripsi_acara === "string" ? draft.deskripsi_acara : "",
-        tanggal: savedDate,
-        jam_mulai: savedDateIsValid && typeof draft.jam_mulai === "string" ? draft.jam_mulai : "",
-        jam_selesai: savedDateIsValid && typeof draft.jam_selesai === "string" ? draft.jam_selesai : "",
+        tanggal: savedDate ?? initial.tanggal,
+        jam_mulai: savedDate && typeof draft.jam_mulai === "string" ? draft.jam_mulai : initial.jam_mulai,
+        jam_selesai: savedDate && typeof draft.jam_selesai === "string" ? draft.jam_selesai : initial.jam_selesai,
         setuju_ketentuan: Boolean(draft.setuju_ketentuan),
       };
     } catch {
       return initial;
     }
-  }, [detail, draftSnapshot, eventTypes, initialDate, initialEndHour, initialStartHour, maxDuration, minDate, minDaysBefore, serviceFee, user]);
+  }, [detail, draftSnapshot, eventTypes, incomingSchedule, initialDate, initialEndHour, initialStartHour, maxDuration, minDate, minDaysBefore, serviceFee, user]);
   const [editedState, setEditedState] = useState<FormState | null>(null);
   const state = editedState ?? draftState;
   function setState(next: FormState | ((current: FormState) => FormState)) {
@@ -180,12 +183,13 @@ function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, ser
       sessionStorage.setItem(storageKey, JSON.stringify({
         version: 1,
         facilitySlug: detail.fasilitas.slug,
+        incomingSchedule,
         ...draft,
       }));
     } catch {
       // The form remains usable if this browser does not allow session storage.
     }
-  }, [detail.fasilitas.slug, draftSnapshot, state, storageKey]);
+  }, [detail.fasilitas.slug, draftSnapshot, incomingSchedule, state, storageKey]);
 
   function updateField(field: keyof FormState, value: string | boolean) {
     setState((current) => ({
@@ -365,7 +369,9 @@ function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, ser
 
           {state.currentStep === 3 ? (
             <div className={styles.scheduleStep}>
-              <Calendar errorId={state.errors.tanggal ? "tanggal-error" : undefined} key={selectedDate.slice(0, 7)} minDate={minDate} onDateChange={(date) => updateSchedule(date, -1, -1)} variant="form" />
+              <Calendar errorId={state.errors.tanggal ? "tanggal-error" : undefined} key={selectedDate.slice(0, 7)} minDate={minDate} onDateChange={(date) => {
+                if (date !== selectedDate) updateSchedule(date, -1, -1);
+              }} variant="form" />
               {state.errors.tanggal ? <p className={styles.fieldError} id="tanggal-error" role="alert">{state.errors.tanggal}</p> : null}
               <TimeSlots errorId={state.errors.jam ? "jam-error" : undefined} onSelectionChange={(selection) => updateSchedule(selection.date, selection.start, selection.end)} variant="form" />
               {state.errors.jam ? <p className={styles.fieldError} id="jam-error" role="alert">{state.errors.jam}</p> : null}
@@ -379,6 +385,11 @@ function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, ser
           {state.currentStep === 4 ? (
             <div className={styles.reviewStep}>
               <ReviewTable rows={reviewRows} />
+              <div>
+                <Button disabled={isSubmitting} onClick={() => goToStep(3)} type="button" variant="ghost">
+                  Ubah Jadwal
+                </Button>
+              </div>
               <div className={styles.terms}>
                 <input
                   aria-describedby={state.errors.setuju_ketentuan ? "setuju_ketentuan-error" : undefined}

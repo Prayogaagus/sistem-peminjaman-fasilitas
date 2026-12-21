@@ -55,6 +55,10 @@ model Pengguna {
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   passwordResetTokens PasswordResetToken[]
+  fasilitasDiubah     Fasilitas[]           @relation("FasilitasChangedBy")
+  jamDiubah           JamOperasional[]
+  ulasanDimoderasi    Ulasan[]              @relation("UlasanChangedBy")
+  ulasanDitanggapi    Ulasan[]              @relation("UlasanRepliedBy")
   fasilitasDibuat     Fasilitas[]           @relation("FasilitasCreatedBy")
   jadwalDitutup       JadwalDitutup[]       @relation("JadwalCreatedBy")
   peminjaman          Peminjaman[]          @relation("PeminjamanPengguna")
@@ -111,6 +115,7 @@ model Fasilitas {
   ratingAvg          Decimal         @default(0) @map("rating_avg") @db.Decimal(2, 1)  // cache dari ulasan
   reviewCount        Int             @default(0) @map("review_count")                  // cache dari ulasan
   status             StatusFasilitas @default(aktif)
+  changedBy          Int?            @map("changed_by")
   createdBy          Int?            @map("created_by")
   createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -119,6 +124,7 @@ model Fasilitas {
   searchVector Unsupported("tsvector")? @default(dbgenerated()) @map("search_vector")
 
   kategori       KategoriFasilitas @relation(fields: [kategoriFasilitasId], references: [id])
+  pengubah       Pengguna?        @relation("FasilitasChangedBy", fields: [changedBy], references: [id], onDelete: SetNull)
   pembuat        Pengguna?         @relation("FasilitasCreatedBy", fields: [createdBy], references: [id], onDelete: SetNull)
   foto           FotoFasilitas[]
   sarana         FasilitasSarana[]
@@ -143,6 +149,8 @@ model FotoFasilitas {
   altText     String? @map("alt_text") @db.VarChar(200)
   sortOrder   Int     @default(0) @map("sort_order") @db.SmallInt
   isCover     Boolean @default(false) @map("is_cover")     // foto utama di kartu & galeri
+  imageData   Bytes?  @map("image_data")
+  contentType String? @map("content_type") @db.VarChar(32)
 
   fasilitas Fasilitas @relation(fields: [fasilitasId], references: [id], onDelete: Cascade)
 
@@ -192,6 +200,9 @@ model JamOperasional {                                     // "Jam operasional 0
   jamTutup    DateTime @default(dbgenerated("'23:00:00'::time without time zone")) @map("jam_tutup") @db.Time(0)
 
   fasilitas Fasilitas @relation(fields: [fasilitasId], references: [id], onDelete: Cascade)
+
+  changedBy Int?     @map("changed_by")
+  pengubah  Pengguna? @relation(fields: [changedBy], references: [id], onDelete: SetNull)
 
   @@unique([fasilitasId, hari])
   @@map("jam_operasional")
@@ -351,6 +362,12 @@ model Ulasan {
   peminjaman Peminjaman @relation(fields: [peminjamanId], references: [id], onDelete: Cascade)
   fasilitas  Fasilitas  @relation(fields: [fasilitasId], references: [id], onDelete: Cascade)
   pengguna   Pengguna   @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
+
+  changedBy Int?     @map("changed_by")
+  reply     String?  @db.VarChar(1000)
+  repliedBy Int?     @map("replied_by")
+  pengubah  Pengguna? @relation("UlasanChangedBy", fields: [changedBy], references: [id], onDelete: SetNull)
+  penanggap Pengguna? @relation("UlasanRepliedBy", fields: [repliedBy], references: [id], onDelete: SetNull)
 
   @@index([fasilitasId, isVisible, createdAt])
   @@index([penggunaId])

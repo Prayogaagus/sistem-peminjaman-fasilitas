@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { hariIniWIB, hariISO, tambahHari, tanggalValid, waktuWIB } from "@/lib/waktu";
 import type { PengajuanResult } from "@/types/venue";
 import { getAturanPeminjaman } from "./aturan-peminjaman";
+import { kunciFasilitasDariSlug } from "./kunci-fasilitas";
 
 const hour = z.string().regex(/^(?:[01]\d|2[0-3]):00$/);
 const inputSchema = z.object({
@@ -47,6 +48,7 @@ export async function buatPeminjamanUntukPeminjam(penggunaId: number, input: unk
   if (durasiJam < 1) return invalid({ jam: "Jam selesai harus setelah jam mulai." });
   try {
     return await prisma.$transaction(async tx => {
+      await kunciFasilitasDariSlug(tx, x.fasilitas);
       const [pengguna, jenis, venue, aturan] = await Promise.all([
         tx.pengguna.findFirst({ where: { id: penggunaId, isActive: true, role: "peminjam" }, select: { instansi: true } }),
         tx.jenisAcara.findUnique({ where: { id: x.jenis_acara_id }, select: { id: true } }),

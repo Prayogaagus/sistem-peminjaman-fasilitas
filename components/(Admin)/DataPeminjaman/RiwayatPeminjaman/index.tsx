@@ -10,11 +10,8 @@ import {
   FaImage,
 } from "react-icons/fa";
 
-import { initialBookings } from "../data";
-import {
-  initialBookingHistory,
-  type HistoryStatus,
-} from "./data";
+import type { riwayatPeminjamanAdmin } from "@/lib/data/admin/peminjaman";
+import type { BookingStatus } from "../types";
 
 import styles from "./riwayat-peminjaman.module.css";
 
@@ -30,20 +27,20 @@ type StatusFilter = (typeof statusFilters)[number];
 
 const ITEMS_PER_PAGE = 5;
 
-export default function RiwayatPeminjaman() {
+export default function RiwayatPeminjaman({ bookings }: { bookings: Awaited<ReturnType<typeof riwayatPeminjamanAdmin>> }) {
   const [activeStatus, setActiveStatus] =
     useState<StatusFilter>("Semua");
 
   const [currentPage, setCurrentPage] = useState(1);
 
   const filteredHistory = useMemo(() => {
-    return initialBookingHistory.filter((booking) => {
+    return bookings.filter((booking) => {
       return (
         activeStatus === "Semua" ||
-        booking.status === (activeStatus as HistoryStatus)
+        booking.status === (activeStatus as BookingStatus)
       );
     });
-  }, [activeStatus]);
+  }, [activeStatus, bookings]);
 
   const totalPages = Math.ceil(
     filteredHistory.length / ITEMS_PER_PAGE
@@ -70,7 +67,7 @@ export default function RiwayatPeminjaman() {
     }).format(amount);
   }
 
-  function getStatusClass(status: HistoryStatus) {
+  function getStatusClass(status: BookingStatus) {
     switch (status) {
       case "Berlangsung":
         return styles.statusOngoing;
@@ -151,11 +148,7 @@ export default function RiwayatPeminjaman() {
           <div className={styles.historyList}>
             {currentHistory.length > 0 ? (
               currentHistory.map((history) => {
-                const booking = initialBookings.find(
-                  (item) => item.id === history.id
-                );
-
-                if (!booking) return null;
+                const booking = history;
 
                 return (
                   <article

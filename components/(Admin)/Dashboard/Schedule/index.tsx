@@ -2,22 +2,9 @@
 import Link from "next/link";
 import styles from "./schedule.module.css";
 
-const schedules = [
-  {
-    id: "JDW001",
-    time: "13.00 - 15.00",
-    facility: "Taman Sari",
-    description: "Ceremony Honda - Angga Putra",
-  },
-  {
-    id: "JDW002",
-    time: "13.00 - 15.00",
-    facility: "Aula Pertemuan",
-    description: "Rapat Koordinasi E Pangking - Ari Putra",
-  },
-];
+import type { dashboardAdmin } from "@/lib/data/admin/peminjaman";
 
-export default function TodaySchedule() {
+export default function TodaySchedule({ schedules }: { schedules: Awaited<ReturnType<typeof dashboardAdmin>>["schedules"] }) {
   return (
     <section className={styles.panel}>
       <div className={styles.header}>
@@ -38,7 +25,7 @@ export default function TodaySchedule() {
             className={styles.scheduleItem}
           >
             <span className={styles.time}>
-              {schedule.time}
+              {schedule.startTime} - {schedule.endTime}
             </span>
 
             <div className={styles.scheduleInfo}>

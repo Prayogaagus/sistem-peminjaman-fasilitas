@@ -13,7 +13,7 @@ const forbidden = { ok: false, message: "Ulasan hanya dapat ditulis untuk peminj
 async function updateRating(tx: Prisma.TransactionClient, fasilitasId: number) {
   const stats = await tx.ulasan.aggregate({ where: { fasilitasId, isVisible: true }, _sum: { rating: true }, _count: true });
   const average = stats._count ? Math.round((stats._sum.rating ?? 0) * 10 / stats._count) / 10 : 0;
-  await tx.fasilitas.update({ where: { id: fasilitasId }, data: { ratingAvg: average, reviewCount: stats._count } });
+  await tx.fasilitas.update({ where: { id: fasilitasId }, data: { ratingAvg: average, reviewCount: stats._count }, select: { id: true } });
 }
 async function kunciFasilitas(tx: Prisma.TransactionClient, fasilitasId: number) {
   await tx.$queryRaw`SELECT id FROM fasilitas WHERE id = ${fasilitasId} FOR NO KEY UPDATE`;
@@ -49,14 +49,14 @@ export async function updateUlasan(input: unknown): Promise<Result> {
 }
 
 // Server-side moderation entry point for an authenticated admin.
-export async function sembunyikanUlasan(penggunaId: number, ulasanId: number): Promise<Result> {
+export async function aturVisibilitasUlasan(penggunaId: number, ulasanId: number, isVisible: boolean): Promise<Result> {
   return prisma.$transaction(async tx => {
     const admin = await tx.pengguna.findFirst({ where: { id: penggunaId, isActive: true, role: "admin" }, select: { id: true } });
     if (!admin) return { ok: false, message: "Akses moderasi ditolak." };
     const review = await tx.ulasan.findUnique({ where: { id: ulasanId }, select: { fasilitasId: true, fasilitas: { select: { slug: true } } } });
     if (!review) return { ok: false, message: "Ulasan tidak ditemukan." };
     await kunciFasilitas(tx, review.fasilitasId);
-    await tx.ulasan.update({ where: { id: ulasanId }, data: { isVisible: false } });
+    await tx.ulasan.update({ where: { id: ulasanId }, data: { isVisible, changedBy: penggunaId }, select: { id: true } });
     await updateRating(tx, review.fasilitasId);
     return { ok: true, slug: review.fasilitas.slug };
   });

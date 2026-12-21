@@ -13,7 +13,6 @@ import {
   FaTimes,
 } from "react-icons/fa";
 
-import { initialBookings } from "./data";
 import type { BookingStatus } from "./types";
 import styles from "./data-peminjaman.module.css";
 
@@ -29,7 +28,7 @@ type StatusFilter = (typeof statusFilters)[number];
 
 const ITEMS_PER_PAGE = 5;
 
-export default function DataPeminjaman() {
+export default function DataPeminjaman({ bookings }: { bookings: import("./types").Booking[] }) {
   const [activeStatus, setActiveStatus] =
     useState<StatusFilter>("Semua");
 
@@ -46,17 +45,17 @@ export default function DataPeminjaman() {
   // Mengambil daftar fasilitas secara otomatis dari data peminjaman.
   const facilities = useMemo(() => {
     const uniqueFacilities = Array.from(
-      new Set(initialBookings.map((booking) => booking.facility))
+      new Set(bookings.map((booking) => booking.facility))
     );
 
     return ["Semua Fasilitas", ...uniqueFacilities];
-  }, []);
+  }, [bookings]);
 
   // Filter berdasarkan status, fasilitas, tanggal, dan pencarian.
   const filteredBookings = useMemo(() => {
     const search = appliedSearch.trim().toLowerCase();
 
-    return initialBookings.filter((booking) => {
+    return bookings.filter((booking) => {
       const matchesStatus =
         activeStatus === "Semua" ||
         booking.status === (activeStatus as BookingStatus);
@@ -82,6 +81,7 @@ export default function DataPeminjaman() {
       );
     });
   }, [
+    bookings,
     activeStatus,
     selectedFacility,
     selectedDate,

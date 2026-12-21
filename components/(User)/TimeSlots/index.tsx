@@ -11,7 +11,9 @@ export default function TimeSlots({ variant = "detail", onSelectionChange, error
   const opening = operationalHours ? batasJam(operationalHours.jam_buka, true) : 0;
   const closing = operationalHours ? batasJam(operationalHours.jam_tutup, false) : 0;
   const selectingEnd = selectionMode === "range" && startHour >= 0 && endHour < 0;
-  const hours = Array.from({ length: Math.max(0, closing - opening + (selectingEnd ? 1 : 0)) }, (_, index) => opening + index);
+  const hasSelectedRange = startHour >= 0 && endHour > startHour;
+  const showClosing = selectingEnd || (hasSelectedRange && endHour === closing);
+  const hours = Array.from({ length: Math.max(0, closing - opening + (showClosing ? 1 : 0)) }, (_, index) => opening + index);
   const selectedDateLabel = new Intl.DateTimeFormat("id-ID", {
     weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
   }).format(new Date(`${selectedDate}T00:00:00Z`));
@@ -25,15 +27,21 @@ export default function TimeSlots({ variant = "detail", onSelectionChange, error
       {operationalHours ? (
         <div aria-label="Pilih jam peminjaman" className={styles.grid}>
           {hours.map((hour) => {
-            const availableEnd = selectingEnd && isRangeAvailable(startHour, hour);
-            const unavailable = !availableEnd && (hour === closing || isUnavailable(hour));
-            const selected = startHour >= 0 && (endHour > startHour ? hour >= startHour && hour < endHour : hour === startHour);
+            const completesRange = selectingEnd && isRangeAvailable(Math.min(startHour, hour), Math.max(startHour, hour));
+            const unavailable = !completesRange && (hour === closing || isUnavailable(hour));
+            const boundaryLabel = completesRange && hour > startHour ? "jam selesai" : "jam mulai";
+            const selectedEnd = hasSelectedRange && hour === endHour;
+            const selected = hasSelectedRange ? hour >= startHour && hour <= endHour : hour === startHour;
+            const hourLabel = formatHour(hour);
+            const label = selectedEnd ? `${hourLabel}, jam selesai dipilih`
+              : unavailable ? `${hourLabel} tidak tersedia`
+              : selectionMode === "range" ? `${hourLabel}, pilih sebagai ${boundaryLabel}` : hourLabel;
             return (
               <button
                 aria-pressed={selected}
-                className={`${styles.slot} ${unavailable ? styles.booked : ""} ${selected ? styles.selected : ""}`}
+                className={`${styles.slot} ${unavailable && !selectedEnd ? styles.booked : ""} ${selected ? styles.selected : ""}`}
                 disabled={unavailable}
-                aria-label={unavailable ? `${formatHour(hour)} tidak tersedia` : `${formatHour(hour)}${selectionMode === "range" ? ", pilih sebagai " + (availableEnd ? "jam selesai" : "jam mulai") : ""}`}
+                aria-label={label}
                 key={hour}
                 onClick={() => {
                   const selection = selectHour(hour);
@@ -41,7 +49,8 @@ export default function TimeSlots({ variant = "detail", onSelectionChange, error
                 }}
                 type="button"
               >
-                {formatHour(hour)}
+                {hourLabel}
+                {selectedEnd ? <small className={styles.endLabel}>Selesai</small> : null}
               </button>
             );
           })}

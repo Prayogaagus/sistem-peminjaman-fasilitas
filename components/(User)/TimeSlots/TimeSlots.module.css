@@ -6,7 +6,9 @@
 .slot { min-height: 36px; border: 1px solid var(--pkp-border-strong); border-radius: var(--pkp-r-input); background: var(--pkp-surface); color: var(--pkp-ink); font: 400 13px/1.2 var(--font-body), sans-serif; cursor: pointer; }
 .slot:hover:not(:disabled) { border-color: var(--pkp-orange); background: var(--pkp-orange-soft); color: var(--pkp-orange-text); }
 .slot:focus-visible { outline: 2px solid var(--pkp-orange); outline-offset: 1px; }
+.slot:disabled { cursor: default; }
 .selected { border-color: var(--pkp-orange); background: var(--pkp-orange-soft); color: var(--pkp-orange-text); font-weight: 600; }
+.endLabel { display: block; font-size: 11px; }
 .booked, .booked:disabled { border-color: var(--pkp-booked-bg); background: var(--pkp-booked-bg); color: var(--pkp-booked-text); cursor: not-allowed; }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; color: var(--pkp-muted); font-size: 11px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }

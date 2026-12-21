@@ -6,10 +6,9 @@ import {
   FaChevronDown,
   FaStar,
   FaRegStar,
-  FaUser,
 } from "react-icons/fa";
 
-import { initialReviews } from "./data";
+import { tanggapiUlasan } from "@/app/(Dashboard)/Admin/actions";
 import type { Review } from "./types";
 
 import styles from "./evaluasi-peminjaman.module.css";
@@ -24,29 +23,23 @@ const statusFilters = [
 
 type StatusFilter = (typeof statusFilters)[number]["value"];
 
-const facilities = [
-  "Semua Fasilitas",
-  "Lapangan Futsal",
-  "Aula Pertemuan",
-  "Lapangan Basket",
-  "Taman Merdeka",
-];
+
 
 const quickReplies = [
   "Terima kasih atas masukannya",
   "Akan segera kami tindak lanjuti",
 ];
 
-export default function EvaluasiPeminjaman() {
+export default function EvaluasiPeminjaman({ reviews }: { reviews: Review[] }) {
   const router = useRouter();
 
-  const [reviews, setReviews] = useState<Review[]>(initialReviews);
+  const facilities = ["Semua Fasilitas", ...new Set(reviews.map(row => row.facility))];
   const [selectedFacility, setSelectedFacility] =
     useState("Semua Fasilitas");
   const [activeFilter, setActiveFilter] =
     useState<StatusFilter>("pending");
   const [selectedReviewId, setSelectedReviewId] =
-    useState<number | null>(1);
+    useState<number | null>(null);
   const [replyText, setReplyText] = useState("");
 
   // Filter evaluasi berdasarkan fasilitas.
@@ -198,22 +191,16 @@ export default function EvaluasiPeminjaman() {
   }
 
   // Mengirim atau memperbarui tanggapan Admin.
-  function handleSubmitReply() {
+  async function handleSubmitReply() {
     if (!selectedReview || !replyText.trim()) {
       return;
     }
 
-    setReviews((currentReviews) =>
-      currentReviews.map((review) =>
-        review.id === selectedReview.id
-          ? {
-              ...review,
-              reply: replyText.trim(),
-              status: "replied",
-            }
-          : review
-      )
-    );
+    const result = await tanggapiUlasan({ id: selectedReview.id, reply: replyText });
+    if (!result.ok) {
+      alert(result.message);
+      return;
+    }
 
     // Reset pilihan agar daftar menyesuaikan status terbaru.
     setSelectedReviewId(null);

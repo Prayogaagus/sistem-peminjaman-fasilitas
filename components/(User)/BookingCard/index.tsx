@@ -4,7 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { CalendarDays, Clock3, MessageCircle, MoveRight } from "lucide-react";
 import Button from "../Button";
 import type { FasilitasRow, JamOperasionalRow, JadwalDitutupRow, SlotPeminjamanRow } from "@/types/venue";
-import { hariIniWIB, hariISO, jamDitutup, batasJam } from "@/lib/waktu";
+import { hariISO, jamDitutup, batasJam } from "@/lib/waktu";
 import styles from "./BookingCard.module.css";
 
 type BookingState = {
@@ -74,6 +74,7 @@ export function BookingStateProvider({
   };
 
   const setSelectedDate = (date: string) => {
+    if (date === selectedDate) return;
     setSelectedDateValue(date);
     if (selectionMode === "range") {
       setStartHourValue(-1);
@@ -136,9 +137,12 @@ export function BookingStateProvider({
         setEndHourValue(-1);
         return { date: selectedDate, start: hour, end: -1 };
       }
-      if (hour > startHour && isRangeAvailable(startHour, hour)) {
-        setEndHourValue(hour);
-        return { date: selectedDate, start: startHour, end: hour };
+      const start = Math.min(startHour, hour);
+      const end = Math.max(startHour, hour);
+      if (isRangeAvailable(start, end)) {
+        setStartHourValue(start);
+        setEndHourValue(end);
+        return { date: selectedDate, start, end };
       }
       if (isUnavailable(hour)) return null;
       setStartHourValue(hour);
@@ -181,6 +185,7 @@ export function useBookingState() {
 type BookingCardProps = {
   fasilitas: FasilitasRow;
   biayaLayanan: number;
+  minDate: string;
   settings: Record<string,string>;
 };
 
@@ -189,7 +194,7 @@ const formatRupiah = (value: number) =>
 
 const formatHour = (hour: number) => `${String(hour).padStart(2, "0")}.00`;
 
-export default function BookingCard({ fasilitas, biayaLayanan, settings }: BookingCardProps) {
+export default function BookingCard({ fasilitas, biayaLayanan, minDate, settings }: BookingCardProps) {
   const { selectedDate, startHour, endHour, operationalHours, isUnavailable, isRangeAvailable, setSelectedDate, setStartHour, setEndHour } = useBookingState();
   const opening = operationalHours ? batasJam(operationalHours.jam_buka, true) : 0;
   const closing = operationalHours ? batasJam(operationalHours.jam_tutup, false) : 0;
@@ -204,7 +209,7 @@ export default function BookingCard({ fasilitas, biayaLayanan, settings }: Booki
   const service = Number(biayaLayanan);
   const subtotal = rate * duration;
   const total = subtotal + service;
-  const valid = selectedDate >= hariIniWIB() && duration >= 1 && isRangeAvailable(startHour, endHour);
+  const valid = selectedDate >= minDate && duration >= 1 && isRangeAvailable(startHour, endHour);
   const query = new URLSearchParams({
     fasilitas: fasilitas.slug,
     tanggal: selectedDate,
@@ -226,7 +231,7 @@ export default function BookingCard({ fasilitas, biayaLayanan, settings }: Booki
           <input
             aria-label="Tanggal peminjaman"
             type="date"
-            min={hariIniWIB()}
+            min={minDate}
             value={selectedDate}
             onChange={(event) => { if (event.target.value) setSelectedDate(event.target.value); }}
           />
@@ -239,7 +244,7 @@ export default function BookingCard({ fasilitas, biayaLayanan, settings }: Booki
           <span>Mulai</span>
           <span className={styles.inputWrap}>
             <select aria-label="Jam mulai" disabled={!startOptions.length} value={startHour >= 0 ? startHour : ""} onChange={(event) => setStartHour(Number(event.target.value))}>
-              {!startOptions.length ? <option value="">Tidak tersedia</option> : null}
+              {startHour < 0 ? <option disabled value="">{startOptions.length ? "Pilih waktu" : "Tidak tersedia"}</option> : null}
               {startOptions.map((hour) => <option key={hour} value={hour}>{formatHour(hour)}</option>)}
             </select>
             <Clock3 aria-hidden="true" size={18} strokeWidth={1.8} />
@@ -249,7 +254,7 @@ export default function BookingCard({ fasilitas, biayaLayanan, settings }: Booki
           <span>Selesai</span>
           <span className={styles.inputWrap}>
             <select aria-label="Jam selesai" disabled={!endOptions.length} value={endHour >= 0 ? endHour : ""} onChange={(event) => setEndHour(Number(event.target.value))}>
-              {!endOptions.length ? <option value="">Pilih waktu</option> : null}
+              {endHour < 0 ? <option disabled value="">Pilih waktu</option> : null}
               {endOptions.map((hour) => <option key={hour} value={hour}>{formatHour(hour)}</option>)}
             </select>
             <Clock3 aria-hidden="true" size={18} strokeWidth={1.8} />

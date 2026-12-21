@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FaXmark } from "react-icons/fa6";
 
 import styles from "./navbar.module.css";
 
@@ -163,6 +162,8 @@ export default function Navbar() {
                 >
                     {menuItems.map((item) => {
                         const active = isMenuActive(item.href);
+                        const bookingDetailActive = active && item.href === "/Admin/DataPeminjaman" &&
+                            /^\/Admin\/DataPeminjaman\/(?!Riwayat\/?$)[^/]+\/?$/.test(pathname);
 
                         return (
                             <Link
@@ -170,7 +171,7 @@ export default function Navbar() {
                                 href={item.href}
                                 className={`${styles.navLink} ${
                                     active ? styles.active : ""
-                                }`}
+                                } ${bookingDetailActive ? styles.bookingDetailActive : ""}`}
                                 aria-current={active ? "page" : undefined}
                             >
                                 {item.name}

@@ -1,6 +1,8 @@
+import View from "../../../../../components/(Admin)/JadwalFasilitas";
+import { jadwalAdmin } from "@/lib/data/admin/fasilitas";
+import { hariIniWIB } from "@/lib/waktu";
 
-import JadwalFasilitas from "../../../../../components/(Admin)/JadwalFasilitas";
-
-export default function JadwalFasilitasPage() {
-  return <JadwalFasilitas />;
+export default async function JadwalPage() {
+  const facilities = await jadwalAdmin();
+  return <View today={hariIniWIB()} facilities={facilities} />;
 }

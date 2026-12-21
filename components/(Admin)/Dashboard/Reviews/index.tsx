@@ -2,28 +2,10 @@
 import Link from "next/link";
 import styles from "./reviews.module.css";
 
-const reviews = [
-  {
-    id: "EVL001",
-    name: "Agus Prayoga",
-    rating: 5,
-    comment: "Lapangannya sudah bagus hanya saja kurang penerangan",
-  },
-  {
-    id: "EVL002",
-    name: "Doni Setiawan",
-    rating: 5,
-    comment: "Lapangannya sudah bagus hanya saja kurang penerangan",
-  },
-  {
-    id: "EVL003",
-    name: "Evan Mahesa",
-    rating: 4,
-    comment: "Lapangannya sudah bagus hanya saja kurang penerangan",
-  },
-];
+import { tampilkanUlasan } from "@/app/(Dashboard)/Admin/actions";
+import type { ulasanAdmin } from "@/lib/data/admin/peminjaman";
 
-export default function RecentReviews() {
+export default function RecentReviews({ reviews }: { reviews: Awaited<ReturnType<typeof ulasanAdmin>> }) {
   return (
     <section className={styles.panel}>
       <div className={styles.header}>
@@ -50,6 +32,10 @@ export default function RecentReviews() {
             <div className={styles.reviewContent}>
               <strong>{review.name}</strong>
               <p>{review.comment}</p>
+              <button type="button" className={styles.viewAll} onClick={async () => {
+                const result = await tampilkanUlasan({ id: review.id, visible: !review.isVisible });
+                if (!result.ok) alert(result.message);
+              }}>{review.isVisible ? "Sembunyikan" : "Tampilkan"}</button>
             </div>
 
             <span

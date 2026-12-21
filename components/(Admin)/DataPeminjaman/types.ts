@@ -1,4 +1,4 @@
-export type BookingStatus = "Menunggu" | "Disetujui" | "Ditolak" | "Selesai";
+export type BookingStatus = "Menunggu" | "Disetujui" | "Ditolak" | "Selesai" | "Berlangsung" | "Dibatalkan";
 
 export type Booking = {
   id: string;

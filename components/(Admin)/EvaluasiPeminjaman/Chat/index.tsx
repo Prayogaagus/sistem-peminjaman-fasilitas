@@ -11,125 +11,14 @@ import {
 } from "react-icons/fa6";
 import styles from "./chat.module.css";
 
-type Message = {
-    id: number;
-    sender: "admin" | "tenant";
-    message: string;
-    time: string;
-};
+import type { percakapanAdmin } from "@/lib/data/admin/percakapan";
+import { kirimBalasanAdmin, tandaiPercakapanDibaca } from "@/app/(Dashboard)/Admin/actions";
 
-type Conversation = {
-    id: number;
-    name: string;
-    bookingCode: string;
-    facility: string;
-    lastMessage: string;
-    time: string;
-    unread: number;
-    messages: Message[];
-};
-
-const initialConversations: Conversation[] = [
-    {
-        id: 1,
-        name: "Andi Saputra",
-        bookingCode: "PMJ-2026-001",
-        facility: "Aula Pertemuan",
-        lastMessage: "Baik, terima kasih atas informasinya.",
-        time: "10.42",
-        unread: 2,
-        messages: [
-            {
-                id: 1,
-                sender: "tenant",
-                message: "Selamat pagi Admin, saya ingin menanyakan status peminjaman aula.",
-                time: "10.30",
-            },
-            {
-                id: 2,
-                sender: "admin",
-                message: "Selamat pagi. Bisa diinformasikan kode peminjamannya?",
-                time: "10.34",
-            },
-            {
-                id: 3,
-                sender: "tenant",
-                message: "Kode peminjaman saya PMJ-2026-001.",
-                time: "10.38",
-            },
-            {
-                id: 4,
-                sender: "admin",
-                message: "Baik, permohonan Anda sedang kami periksa.",
-                time: "10.40",
-            },
-            {
-                id: 5,
-                sender: "tenant",
-                message: "Baik, terima kasih atas informasinya.",
-                time: "10.42",
-            },
-        ],
-    },
-    {
-        id: 2,
-        name: "Siti Rahmawati",
-        bookingCode: "PMJ-2026-002",
-        facility: "Lapangan Futsal",
-        lastMessage: "Apakah jadwalnya masih tersedia?",
-        time: "09.15",
-        unread: 1,
-        messages: [
-            {
-                id: 1,
-                sender: "tenant",
-                message: "Selamat pagi Admin.",
-                time: "09.10",
-            },
-            {
-                id: 2,
-                sender: "tenant",
-                message: "Apakah jadwal lapangan futsal masih tersedia?",
-                time: "09.15",
-            },
-        ],
-    },
-    {
-        id: 3,
-        name: "Budi Santoso",
-        bookingCode: "PMJ-2026-003",
-        facility: "Lapangan Basket",
-        lastMessage: "Terima kasih, Admin.",
-        time: "Kemarin",
-        unread: 0,
-        messages: [
-            {
-                id: 1,
-                sender: "tenant",
-                message: "Saya ingin memastikan jadwal peminjaman lapangan basket.",
-                time: "Kemarin",
-            },
-            {
-                id: 2,
-                sender: "admin",
-                message: "Jadwal peminjaman Anda sudah tercatat.",
-                time: "Kemarin",
-            },
-            {
-                id: 3,
-                sender: "tenant",
-                message: "Terima kasih, Admin.",
-                time: "Kemarin",
-            },
-        ],
-    },
-];
-
-export default function Chat() {
+export default function Chat({ conversations }: { conversations: Awaited<ReturnType<typeof percakapanAdmin>> }) {
     const router = useRouter();
 
-    const [conversations, setConversations] = useState(initialConversations);
-    const [activeConversationId, setActiveConversationId] = useState(1);
+    const [sending, setSending] = useState(false);
+    const [activeConversationId, setActiveConversationId] = useState<number | null>(null);
     const [search, setSearch] = useState("");
     const [message, setMessage] = useState("");
 
@@ -146,49 +35,24 @@ export default function Chat() {
 
     const activeConversation = conversations.find(
         (conversation) => conversation.id === activeConversationId
-    );
+    ) ?? filteredConversations[0];
 
-    const handleSendMessage = () => {
-        const trimmedMessage = message.trim();
-
-        if (!trimmedMessage || !activeConversation) return;
-
-        const newMessage: Message = {
-            id: Date.now(),
-            sender: "admin",
-            message: trimmedMessage,
-            time: new Date().toLocaleTimeString("id-ID", {
-                hour: "2-digit",
-                minute: "2-digit",
-            }),
-        };
-
-        setConversations((previous) =>
-            previous.map((conversation) =>
-                conversation.id === activeConversationId
-                    ? {
-                          ...conversation,
-                          lastMessage: trimmedMessage,
-                          time: newMessage.time,
-                          messages: [...conversation.messages, newMessage],
-                      }
-                    : conversation
-            )
-        );
-
-        setMessage("");
+    const handleSendMessage = async () => {
+        if (!message.trim() || !activeConversation || activeConversation.closed || sending) return;
+        setSending(true);
+        try {
+            const result = await kirimBalasanAdmin({ id: activeConversation.id, message });
+            if (result.ok) setMessage("");
+            else alert(result.message);
+        } finally {
+            setSending(false);
+        }
     };
 
-    const handleSelectConversation = (id: number) => {
+    const handleSelectConversation = async (id: number) => {
         setActiveConversationId(id);
-
-        setConversations((previous) =>
-            previous.map((conversation) =>
-                conversation.id === id
-                    ? { ...conversation, unread: 0 }
-                    : conversation
-            )
-        );
+        setMessage("");
+        await tandaiPercakapanDibaca(id);
     };
 
     return (
@@ -339,7 +203,7 @@ export default function Chat() {
 
                                 <button
                                     type="submit"
-                                    disabled={!message.trim()}
+                                    disabled={!message.trim() || sending || activeConversation.closed}
                                     aria-label="Kirim pesan"
                                 >
                                     <FaPaperPlane />

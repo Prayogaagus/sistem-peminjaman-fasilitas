@@ -1,27 +1,10 @@
-
 import { notFound } from "next/navigation";
-
 import DetailPeminjaman from "../../../../../../components/(Admin)/DataPeminjaman/DetailPeminjaman";
-import { initialBookings } from "../../../../../../components/(Admin)/DataPeminjaman/data";
+import { detailPeminjamanAdmin } from "@/lib/data/admin/peminjaman";
 
-type DetailPageProps = {
-  params: Promise<{
-    id: string;
-  }>;
-};
-
-export default async function DetailPeminjamanPage({
-  params,
-}: DetailPageProps) {
+export default async function DetailPage({ params }: PageProps<"/Admin/DataPeminjaman/[id]">) {
   const { id } = await params;
-
-  const bookingExists = initialBookings.some(
-    (booking) => booking.id === id
-  );
-
-  if (!bookingExists) {
-    notFound();
-  }
-
-  return <DetailPeminjaman bookingId={id} />;
+  const data = await detailPeminjamanAdmin(id);
+  if (!data) notFound();
+  return <DetailPeminjaman data={data} />;
 }

@@ -147,6 +147,13 @@
     box-shadow: 0 2px 5px rgba(229, 37, 37, 0.18);
 }
 
+.navLink.active.bookingDetailActive {
+    --pkp-admin-detail-active: #D43D0A;
+    background: var(--pkp-admin-detail-active);
+    color: var(--pkp-surface);
+    box-shadow: none;
+}
+
 /* =====================================
    RIGHT SECTION
 ===================================== */

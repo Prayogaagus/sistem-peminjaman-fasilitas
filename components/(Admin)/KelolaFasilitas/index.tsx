@@ -1,16 +1,13 @@
 
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import type { Facility } from "./types";
 
-import {
-    deleteFacility,
-    getFacilitiesSnapshot,
-    subscribeFacilities,
-    updateFacility,
-} from "./StorageFasilitas";
+import { hapusFasilitasAdmin, simpanFasilitasAdmin } from "@/app/(Dashboard)/Admin/actions";
+import type { fasilitasAdmin } from "@/lib/data/admin/fasilitas";
+import FacilityFields, { readFacilityFields } from "./FacilityFields";
 
 import styles from "./kelola-fasilitas.module.css";
 import AddFacilityModal from "../Dashboard/TambahFasilitas";
@@ -29,12 +26,12 @@ type FacilityFormData = {
     image: string | null;
 };
 
-type FacilityData = {
+type FacilityData = ReturnType<typeof readFacilityFields> & {
     name: string;
     pricePerHour: number;
     capacity: number;
     location: string;
-    image: string | null;
+    photo: File | null;
 };
 
 type ConfirmAction =
@@ -60,19 +57,14 @@ const formatRupiah = (amount: number) =>
         maximumFractionDigits: 0,
     }).format(amount);
 
-export default function KelolaFasilitas() {
+export default function KelolaFasilitas({ facilities, options }: Awaited<ReturnType<typeof fasilitasAdmin>>) {
     const [isModalOpen, setIsModalOpen] = useState(false);
 
-    // Mengambil data fasilitas dari penyimpanan bersama.
-    const facilities = useSyncExternalStore(
-        subscribeFacilities,
-        getFacilitiesSnapshot,
-        () => getFacilitiesSnapshot(),
-    );
-
+    const [saving, setSaving] = useState(false);
+    const [photo, setPhoto] = useState<File | null>(null);
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("Semua Status");
-    const [currentPage, setCurrentPage] = useState(1);
+    const [page, setCurrentPage] = useState(1);
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [formData, setFormData] =
         useState<FacilityFormData>(emptyForm);
@@ -99,6 +91,7 @@ export default function KelolaFasilitas() {
         filteredFacilities.length / ITEMS_PER_PAGE,
     );
 
+    const currentPage = Math.max(1, Math.min(totalPages, page));
     const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
 
     const currentFacilities = filteredFacilities.slice(
@@ -106,14 +99,6 @@ export default function KelolaFasilitas() {
         startIndex + ITEMS_PER_PAGE,
     );
 
-    // Menjaga halaman pagination tetap valid.
-    useEffect(() => {
-        if (totalPages === 0 && currentPage !== 1) {
-            setCurrentPage(1);
-        } else if (totalPages > 0 && currentPage > totalPages) {
-            setCurrentPage(totalPages);
-        }
-    }, [currentPage, totalPages]);
 
     // Membuka konfirmasi edit fasilitas.
     function handleEdit(facility: Facility) {
@@ -126,6 +111,7 @@ export default function KelolaFasilitas() {
     // Membatalkan form edit.
     function handleCancel() {
         setSelectedId(null);
+        setPhoto(null);
         setFormData({ ...emptyForm });
     }
 
@@ -168,6 +154,7 @@ export default function KelolaFasilitas() {
             }));
         };
 
+        setPhoto(file);
         reader.readAsDataURL(file);
     }
 
@@ -178,11 +165,12 @@ export default function KelolaFasilitas() {
         if (!selectedId) return;
 
         const facilityData: FacilityData = {
+            ...readFacilityFields(new FormData(event.currentTarget)),
             name: formData.name.trim(),
             pricePerHour: Number(formData.pricePerHour),
             capacity: Number(formData.capacity),
             location: formData.location.trim(),
-            image: formData.image,
+            photo,
         };
 
         if (
@@ -213,14 +201,15 @@ export default function KelolaFasilitas() {
     }
 
     // Menjalankan tindakan setelah konfirmasi.
-    function handleConfirmAction() {
-        if (!confirmAction) return;
+    async function handleConfirmAction() {
+        if (!confirmAction || saving) return;
 
         // Konfirmasi edit.
         if (confirmAction.type === "edit") {
             const facility = confirmAction.facility;
 
             setSelectedId(facility.id);
+            setPhoto(null);
 
             setFormData({
                 name: facility.name,
@@ -235,7 +224,14 @@ export default function KelolaFasilitas() {
         if (confirmAction.type === "delete") {
             const facilityId = confirmAction.facility.id;
 
-            deleteFacility(facilityId);
+            setSaving(true);
+            try {
+                const result = await hapusFasilitasAdmin(Number(facilityId));
+                alert(result.message);
+                if (!result.ok) return;
+            } finally {
+                setSaving(false);
+            }
 
             if (selectedId === facilityId) {
                 handleCancel();
@@ -244,22 +240,23 @@ export default function KelolaFasilitas() {
 
         // Konfirmasi simpan perubahan.
         if (confirmAction.type === "save") {
-            const currentFacility = facilities.find(
-                (facility) => facility.id === confirmAction.facilityId,
-            );
-
-            if (currentFacility) {
-                updateFacility({
-                    ...currentFacility,
-                    ...confirmAction.data,
-                });
+            setSaving(true);
+            try {
+                const result = await simpanFasilitasAdmin({ id: Number(confirmAction.facilityId), ...confirmAction.data });
+                if (!result.ok) {
+                    alert(result.message);
+                    return;
+                }
+                handleCancel();
+            } finally {
+                setSaving(false);
             }
-
-            handleCancel();
         }
 
         setConfirmAction(null);
     }
+
+    const selectedFacility = facilities.find(row => row.id === selectedId);
 
     return (
         <main className={styles.container}>
@@ -572,6 +569,7 @@ export default function KelolaFasilitas() {
                                 className={styles.uploadBox}
                             >
                                 {formData.image ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
                                     <img
                                         src={formData.image}
                                         alt="Preview fasilitas"
@@ -596,6 +594,7 @@ export default function KelolaFasilitas() {
                             />
                         </div>
 
+                        {selectedFacility && <FacilityFields key={selectedId} options={options} current={selectedFacility} fieldClass={styles.field} />}
                         <div className={styles.formActions}>
                             <button
                                 type="submit"
@@ -620,7 +619,7 @@ export default function KelolaFasilitas() {
 
             {/* Popup tambah fasilitas */}
             {isModalOpen && (
-                <AddFacilityModal
+                <AddFacilityModal options={options}
                     onClose={() => setIsModalOpen(false)}
                 />
             )}
@@ -684,7 +683,7 @@ export default function KelolaFasilitas() {
                                         ? styles.confirmDelete
                                         : styles.confirmEdit
                                 }`}
-                                onClick={handleConfirmAction}
+                                onClick={handleConfirmAction} disabled={saving}
                             >
                                 {confirmAction.type === "edit"
                                     ? "Ya, Edit"

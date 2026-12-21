@@ -1,34 +1,34 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { ChangeEvent, FormEvent } from "react";
 import styles from "./tambah.module.css";
-import { addFacility } from "../../KelolaFasilitas/StorageFasilitas";
-import type { Facility } from "../../KelolaFasilitas/types";
+import { simpanFasilitasAdmin } from "@/app/(Dashboard)/Admin/actions";
+import FacilityFields, { readFacilityFields } from "../../KelolaFasilitas/FacilityFields";
+import type { FacilityOptions } from "../../KelolaFasilitas/types";
+
+const subscribe = () => () => {};
 
 type AddFacilityModalProps = {
   onClose: () => void;
+  options: FacilityOptions;
 };
 
 export default function AddFacilityModal({
-  onClose,
+  onClose, options,
 }: AddFacilityModalProps) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const [saving, setSaving] = useState(false);
 
   const [name, setName] = useState("");
   const [capacity, setCapacity] = useState("");
   const [price, setPrice] = useState("150000");
   const [location, setLocation] = useState("");
-  const [image, setImage] = useState<string | null>(null);
+  const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [message, setMessage] = useState("");
-
-  // Memastikan portal hanya dibuat setelah komponen berada di browser.
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Mengunci scroll halaman selama popup terbuka.
 
@@ -65,31 +65,34 @@ useEffect(() => {
     if (!["image/jpeg", "image/png"].includes(file.type)) {
       setMessage("Foto harus berformat JPG atau PNG.");
       event.target.value = "";
+      setImage(null);
+      setPreview("");
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
       setMessage("Ukuran foto maksimal 2 MB.");
       event.target.value = "";
+      setImage(null);
+      setPreview("");
       return;
     }
 
     setMessage("");
-    setImage(file.name);
+    setImage(file);
     setPreview(URL.createObjectURL(file));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const facility: Facility = {
-      id: `FAS${Date.now()}`,
+    const facility = {
+      ...readFacilityFields(new FormData(event.currentTarget)),
       name: name.trim(),
       capacity: Number(capacity),
       pricePerHour: Number(price),
       location: location.trim(),
-      image,
-      status: "Aktif",
+      photo: image,
     };
 
     if (
@@ -103,12 +106,14 @@ useEffect(() => {
     }
 
     try {
-      addFacility(facility);
-
-      alert("Fasilitas berhasil ditambahkan!");
-      onClose();
+      setSaving(true);
+      const result = await simpanFasilitasAdmin(facility);
+      if (result.ok) onClose();
+      else setMessage(result.message);
     } catch {
       setMessage("Gagal menyimpan data. Silakan coba kembali.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -193,6 +198,7 @@ useEffect(() => {
 
             <label htmlFor="facility-image" className={styles.uploadArea}>
               {preview ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={preview}
                   alt="Preview foto fasilitas"
@@ -218,12 +224,14 @@ useEffect(() => {
             />
           </div>
 
+          <FacilityFields options={options} fieldClass={styles.field} />
+
           {message && (
             <p className={styles.message}>{message}</p>
           )}
 
           <div className={styles.actions}>
-            <button type="submit" className={styles.saveButton}>
+            <button type="submit" disabled={saving} className={styles.saveButton}>
               Tambahkan Fasilitas
             </button>
 

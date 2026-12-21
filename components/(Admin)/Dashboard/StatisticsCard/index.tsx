@@ -2,34 +2,13 @@
 import Link from "next/link";
 import styles from "./statistics.module.css";
 
-const statistics = [
-    {
-        title: "Total Fasilitas",
-        value: "12",
-        description: "2 sedang nonaktif",
-        href: "/Admin/KelolaFasilitas",
-    },
-    {
-        title: "Menunggu Persetujuan",
-        value: "5",
-        description: "2 perlu ditinjau",
-        href: "/Admin/DataPeminjaman",
-    },
-    {
-        title: "Dipinjam Hari Ini",
-        value: "7",
-        description: "dari 3 fasilitas",
-        href: "/Admin/JadwalFasilitas",
-    },
-    {
-        title: "Evaluasi Belum Ditanggapi",
-        value: "20",
-        description: "dari 25 evaluasi",
-        href: "/Admin/EvaluasiPeminjaman",
-    },
-];
-
-export default function StatisticsCards() {
+export default function StatisticsCards({ stats }: { stats: { total: number; pending: number; active: number; complete: number } }) {
+    const statistics = [
+        { title: "Total Peminjaman", value: stats.total, description: "Semua permohonan", href: "/Admin/DataPeminjaman" },
+        { title: "Menunggu Persetujuan", value: stats.pending, description: "Perlu ditinjau", href: "/Admin/DataPeminjaman" },
+        { title: "Peminjaman Aktif", value: stats.active, description: "Disetujui dan berlangsung", href: "/Admin/JadwalFasilitas" },
+        { title: "Peminjaman Selesai", value: stats.complete, description: "Penggunaan telah selesai", href: "/Admin/DataPeminjaman/Riwayat" },
+    ];
     return (
         <section
             className={styles.statistics}

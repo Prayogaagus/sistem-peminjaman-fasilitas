@@ -29,32 +29,16 @@ const months = [
     "Desember",
 ];
 
-const calendarYear = 2026;
 const DAYS_PER_PERIOD = 7;
+import type { jadwalAdmin } from "@/lib/data/admin/fasilitas";
+import { hariISO, jamDitutup } from "@/lib/waktu";
 
-type Facility = {
-    id: number;
-    name: string;
-    bookingDates?: number[];
-    maintenance?: boolean;
-};
-
-const facilities: Facility[] = [
-    { id: 1, name: "Taman Merdeka", bookingDates: [2] },
-    { id: 2, name: "Gor Depati Bahrein", bookingDates: [3] },
-    { id: 3, name: "Taman Sari", maintenance: true },
-    { id: 4, name: "Taman Mini" },
-    { id: 5, name: "Lapangan Futsal" },
-    { id: 6, name: "Lapangan Golf Girimaya", bookingDates: [4] },
-    { id: 7, name: "Taman Wilhelmina" },
-    { id: 8, name: "Gor Sahabudin" },
-    { id: 9, name: "Lapangan Tenis", bookingDates: [6, 7] },
-];
-
-export default function JadwalFasilitas() {
+export default function JadwalFasilitas({ facilities, today }: { facilities: Awaited<ReturnType<typeof jadwalAdmin>>; today: string }) {
+    const year = Number(today.slice(0, 4));
+    const [calendarYear, setCalendarYear] = useState(year);
     const [isAvailabilityOpen, setIsAvailabilityOpen] = useState(false);
-    const [selectedMonth, setSelectedMonth] = useState(9);
-    const [startDay, setStartDay] = useState(1);
+    const [selectedMonth, setSelectedMonth] = useState(Number(today.slice(5, 7)) - 1);
+    const [startDay, setStartDay] = useState(Math.floor((Number(today.slice(8, 10)) - 1) / 7) * 7 + 1);
 
     // Menghitung jumlah hari pada bulan yang dipilih.
     const daysInMonth = new Date(
@@ -87,6 +71,7 @@ export default function JadwalFasilitas() {
                     .format(currentDate)
                     .toUpperCase(),
                 date: startDay + index,
+                iso: `${calendarYear}-${String(selectedMonth + 1).padStart(2, "0")}-${String(startDay + index).padStart(2, "0")}`,
             };
         }
     );
@@ -218,6 +203,12 @@ export default function JadwalFasilitas() {
                             </select>
 
                             <FaChevronDown />
+                            <select value={calendarYear} aria-label="Pilih tahun" onChange={event => {
+                                setCalendarYear(Number(event.target.value));
+                                setStartDay(1);
+                            }}>
+                                {Array.from({ length: 7 }, (_, i) => year + i - 3).map(value => <option key={value}>{value}</option>)}
+                            </select>
                         </div>
                     </div>
 
@@ -252,12 +243,12 @@ export default function JadwalFasilitas() {
                                                 {facility.name}
                                             </td>
 
-                                            {facility.maintenance ? (
+                                            {facility.status !== "aktif" ? (
                                                 <td
                                                     colSpan={days.length}
                                                     className={styles.maintenance}
                                                 >
-                                                    Fasilitas sedang diperbaiki
+                                                    {facility.status === "perawatan" ? "Fasilitas sedang diperbaiki" : "Fasilitas nonaktif"}
                                                 </td>
                                             ) : (
                                                 days.map((day) => (
@@ -265,17 +256,16 @@ export default function JadwalFasilitas() {
                                                         key={day.key}
                                                         className={styles.scheduleCell}
                                                     >
-                                                        {facility.bookingDates?.includes(
-                                                            day.date
-                                                        ) && (
-                                                            <Link
-                                                                href="/Admin/JadwalFasilitas/DetailJadwal"
-                                                                className={styles.booking}
-                                                                aria-label={`Lihat detail jadwal ${facility.name}, ${day.date} ${months[selectedMonth]} ${calendarYear}`}
-                                                            >
-                                                                07:30 - 09:30
+                                                        {facility.bookings.filter(booking => booking.date === day.iso).map(booking => (
+                                                            <Link key={booking.code} href={`/Admin/JadwalFasilitas/DetailJadwal?kode=${encodeURIComponent(booking.code)}`}
+                                                                className={styles.booking}>
+                                                                {booking.time}
                                                             </Link>
-                                                        )}
+                                                        ))}
+                                                        {(!facility.hours.find(row => row.day === hariISO(day.iso))?.open ||
+                                                            Array.from({ length: 24 }, (_, hour) => hour).some(hour => jamDitutup(day.iso, hour,
+                                                                facility.closures.map(row => ({ mulai_pada: row.from, selesai_pada: row.to }))))) &&
+                                                            <span className={styles.maintenance}>Ditutup</span>}
                                                     </td>
                                                 ))
                                             )}
@@ -289,8 +279,8 @@ export default function JadwalFasilitas() {
                         <div className={styles.calendarFooter}>
                             <div className={styles.legend}>
                                 <div className={styles.legendItem}>
-                                    <span className={styles.pendingColor} />
-                                    <span>Menunggu persetujuan</span>
+                                    <span className={styles.bookedColor} />
+                                    <span>Sudah Dipesan</span>
                                 </div>
 
                                 <div className={styles.legendItem}>
@@ -310,7 +300,7 @@ export default function JadwalFasilitas() {
 
             {/* Popup Atur Ketersediaan */}
             {isAvailabilityOpen && (
-                <AturKetersediaan
+                <AturKetersediaan facilities={facilities} today={today}
                     onClose={() => setIsAvailabilityOpen(false)}
                 />
             )}

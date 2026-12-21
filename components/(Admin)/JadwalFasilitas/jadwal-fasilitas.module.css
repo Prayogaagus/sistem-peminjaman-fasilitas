@@ -369,7 +369,7 @@
     font-size: 9px;
 }
 
-.pendingColor,
+.bookedColor,
 .availableColor,
 .maintenanceColor {
     flex-shrink: 0;
@@ -378,7 +378,7 @@
     border-radius: 3px;
 }
 
-.pendingColor {
+.bookedColor {
     background: #e52525;
 }
 

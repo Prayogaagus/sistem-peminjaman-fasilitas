@@ -1,5 +1,6 @@
-import DataPeminjaman from "../../../../../components/(Admin)/DataPeminjaman";
+import View from "../../../../../components/(Admin)/DataPeminjaman";
+import { daftarPeminjamanAdmin } from "@/lib/data/admin/peminjaman";
 
-export default function DataPeminjamanPage() {
-  return <DataPeminjaman />;
+export default async function DataPeminjamanPage() {
+  return <View bookings={await daftarPeminjamanAdmin()} />;
 }

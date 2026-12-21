@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import AjukanPeminjamanForm from "../../../../../../components/(User)/AjukanPeminjamanForm";
 import { getFasilitasBySlug, getJenisAcara } from "@/lib/data/fasilitas";
 import { getPenggunaSaatIni } from "@/lib/data/pengguna";
-import { getPengaturan } from "@/lib/data/pengaturan";
+import { getAturanPeminjaman } from "@/lib/data/aturan-peminjaman";
+import { prisma } from "@/lib/prisma";
 import { hariIniWIB, tambahHari, tanggalValid } from "@/lib/waktu";
 import { redirect } from "next/navigation";
 
@@ -33,30 +34,43 @@ async function AjukanPeminjaman({ searchParams }: PageProps) {
   const query = await searchParams;
   const slug = query.fasilitas;
   if (!slug) notFound();
-  const [detail, eventTypes, settings, user] = await Promise.all([
-    getFasilitasBySlug(slug), getJenisAcara(), getPengaturan(), getPenggunaSaatIni(),
+  const [detail, eventTypes, rules, user] = await Promise.all([
+    getFasilitasBySlug(slug), getJenisAcara(), getAturanPeminjaman(prisma), getPenggunaSaatIni(),
   ]);
   if (!detail) notFound();
 
-  if (!user) redirect("/masuk?next=" + encodeURIComponent("/peminjaman/ajukan?fasilitas=" + encodeURIComponent(slug)));
+  const requestedDate = tanggalValid(query.tanggal);
+  const requestedStart = hourValue(query.mulai || query.jam_mulai);
+  const requestedEnd = hourValue(query.selesai || query.jam_selesai);
+  const hasRequestedHours = requestedStart >= 0 && requestedEnd > requestedStart && requestedEnd <= 24;
+  if (!user) {
+    const nextQuery = new URLSearchParams({ fasilitas: slug });
+    if (requestedDate) {
+      nextQuery.set("tanggal", requestedDate);
+      if (hasRequestedHours) {
+        nextQuery.set("jam_mulai", `${requestedStart}:00`);
+        nextQuery.set("jam_selesai", `${requestedEnd}:00`);
+      }
+    }
+    redirect(`/masuk?${new URLSearchParams({ next: `/peminjaman/ajukan?${nextQuery}` })}`);
+  }
   if (user.role === "admin") redirect("/Admin");
   const nowDate = hariIniWIB();
-  const minDate = tambahHari(nowDate, Number(settings.min_pengajuan_hari_sebelum));
-  const requestedDate = tanggalValid(query.tanggal);
+  const minDate = tambahHari(nowDate, rules.min_pengajuan_hari_sebelum);
   const initialDate = requestedDate && requestedDate >= minDate ? requestedDate : minDate;
-  const initialTimeIsValid = requestedDate !== undefined && requestedDate >= minDate;
+  const initialTimeIsValid = requestedDate !== undefined && requestedDate >= minDate && hasRequestedHours;
   return (
     <AjukanPeminjamanForm
       detail={detail}
       eventTypes={eventTypes}
       minDate={minDate}
-      minDaysBefore={Number(settings.min_pengajuan_hari_sebelum)}
-      maxDuration={Number(settings.maks_durasi_jam)}
-      serviceFee={Number(settings.biaya_layanan)}
+      minDaysBefore={rules.min_pengajuan_hari_sebelum}
+      maxDuration={rules.maks_durasi_jam}
+      serviceFee={rules.biaya_layanan}
       user={{ ...user, no_hp: user.no_hp ?? "" }}
       initialDate={initialDate}
-      initialStartHour={initialTimeIsValid ? hourValue(query.mulai || query.jam_mulai) : -1}
-      initialEndHour={initialTimeIsValid ? hourValue(query.selesai || query.jam_selesai) : -1}
+      initialStartHour={initialTimeIsValid ? requestedStart : -1}
+      initialEndHour={initialTimeIsValid ? requestedEnd : -1}
     />
   );
 }

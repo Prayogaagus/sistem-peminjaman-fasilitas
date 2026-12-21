@@ -2,31 +2,15 @@
 import Link from "next/link";
 import styles from "./bookings.module.css";
 
-const bookings = [
-    {
-        id: "PMJ001",
-        borrower: "Evan Mahesa",
-        facility: "Taman Sari",
-        date: "14 Okt",
-        time: "09.00-12.00",
-        status: "Menunggu",
-    },
-    {
-        id: "PMJ002",
-        borrower: "Agus Prayoga",
-        facility: "Taman Wilhelmena",
-        date: "15 Okt",
-        time: "19.00-22.00",
-        status: "Disetujui",
-    },
-];
+import type { Booking } from "../../DataPeminjaman/types";
 
 type RecentBookingsProps = {
     searchQuery: string;
+    bookings: Booking[];
 };
 
 export default function RecentBookings({
-    searchQuery,
+    searchQuery, bookings,
 }: RecentBookingsProps) {
     // Menyaring berdasarkan nama peminjam atau fasilitas
     const filteredBookings = bookings.filter((booking) => {
@@ -80,8 +64,8 @@ export default function RecentBookings({
 
                                     <td>
                                         <div className={styles.dateTime}>
-                                            <span>{booking.date}</span>
-                                            <span>{booking.time}</span>
+                                            <span>{new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(booking.date))}</span>
+                                            <span>{booking.startTime} - {booking.endTime}</span>
                                         </div>
                                     </td>
 
