@@ -2,8 +2,9 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Building2, CalendarDays, Check, Clock3, Mail, Phone, ShieldCheck, UserRound, Eye, EyeOff, ClipboardList } from "lucide-react";
+import { CalendarDays, Check, Clock3, Mail, Phone, ShieldCheck, UserRound, Eye, EyeOff, ClipboardList } from "lucide-react";
 import Button from "../Button";
+import AccountCard from "./AccountCard";
 import StatusPill, { type BookingStatus } from "../StatusPill";
 import BookingDetailModal, { type ProfileBooking } from "../BookingDetailModal";
 import ReceiptModal from "../ReceiptModal";
@@ -37,10 +38,9 @@ export default function ProfileDashboard({ user, bookings, stats, upcomingIds }:
   return <div className={styles.page}>
     <header className={styles.pageHeading}><p className={styles.eyebrow}>AKUN PEMINJAM</p><h1>Profil Saya</h1><p>Kelola informasi akun dan pantau peminjaman tempat Anda.</p></header>
     <div className={styles.layout}>
-      <aside className={styles.sidebar}><section className={styles.profileCard}><div className={styles.avatar}>{profile.nama_lengkap.split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase()}</div><h2>{profile.nama_lengkap}</h2>{profile.terverifikasi&&<span className={styles.verified}><ShieldCheck size={15}/> Akun terverifikasi</span>}
-        <div className={styles.profileInfo}><ProfileInfo icon={<Mail/>} title="Email" value={profile.email||"Belum diisi"}/><ProfileInfo icon={<Phone/>} title="Nomor HP" value={profile.no_hp||"Belum diisi"}/><ProfileInfo icon={<Building2/>} title="Instansi" value={profile.instansi||"Belum diisi"}/></div>
+      <aside className={styles.sidebar}><AccountCard user={profile}>
         <Button type="button" fullWidth onClick={()=>editSettings("personal")}>Edit Profil</Button><Button type="button" variant="ghost" fullWidth onClick={()=>editSettings("personal")}>Pengaturan Akun</Button>
-      </section></aside>
+      </AccountCard></aside>
       <div className={styles.content}>
         <section className={styles.stats} aria-label="Ringkasan peminjaman">{stats.map((stat)=><article className={styles.stat} key={stat.label}><span className={styles.statIcon}>{stat.icon==="all"?<ClipboardList/>:stat.icon==="wait"?<Clock3/>:stat.icon==="active"?<CalendarDays/>:<Check/>}</span><strong>{stat.value}</strong><span>{stat.label}</span></article>)}</section>
         <section className={styles.panel} aria-labelledby="bookings-title"><div className={styles.panelTitle}><div><p className={styles.eyebrow}>AKTIVITAS</p><h2 id="bookings-title">Peminjaman Saya</h2></div></div>
@@ -71,6 +71,5 @@ export default function ProfileDashboard({ user, bookings, stats, upcomingIds }:
     {selected&&modalType==="struk"&&<ReceiptModal item={selected} onClose={closeModal}/>}
   </div>;
 }
-function ProfileInfo({icon,title,value}:{icon:React.ReactNode;title:string;value:string}){return <div className={styles.profileInfoItem}><span>{icon}</span><div><small>{title}</small><strong>{value}</strong></div></div>}
 function Field({label,name,type="text",defaultValue,icon,error,inputRef}:{label:string;name:string;type?:string;defaultValue?:string;icon:React.ReactNode;error?:string;inputRef?:React.RefObject<HTMLInputElement|null>}){return <label className={styles.field}><span>{label}</span><span className={styles.inputWrap}><span>{icon}</span><input ref={inputRef} name={name} type={type} defaultValue={defaultValue} aria-invalid={!!error} aria-describedby={error?`${name}-error`:undefined}/></span>{error&&<small className={styles.error} id={`${name}-error`}>{error}</small>}</label>}
 function PasswordField({name,label,visible,toggle,error,inputRef}:{name:string;label:string;visible:boolean;toggle:()=>void;error?:string;inputRef?:React.RefObject<HTMLInputElement|null>}){return <label className={styles.field}><span>{label}</span><span className={styles.inputWrap}><span><ShieldCheck/></span><input ref={inputRef} name={name} type={visible?"text":"password"} autoComplete="current-password" aria-invalid={!!error} aria-describedby={error?`${name}-error`:undefined}/><button type="button" aria-label={visible?`Sembunyikan ${label.toLowerCase()}`:`Tampilkan ${label.toLowerCase()}`} onClick={toggle}>{visible?<EyeOff/>:<Eye/>}</button></span>{error&&<small id={`${name}-error`} className={styles.error}>{error}</small>}</label>}

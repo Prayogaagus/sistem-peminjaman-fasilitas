@@ -1,8 +1,8 @@
 .shell { min-height: 60vh; background: var(--pkp-bg); }
 .loading { max-width: var(--pkp-container); margin: auto; padding: 80px 20px; color: var(--pkp-muted); }
 
-.login, .logout { max-width: 28rem; margin: 3rem auto; padding: 1.5rem; }
+.login { max-width: 28rem; margin: 3rem auto; padding: 1.5rem; }
 .login form, .login label { display: grid; gap: .6rem; }
 .login form { gap: 1rem; }
 .login input { padding: .8rem; border: 1px solid var(--pkp-border-strong); border-radius: var(--pkp-r-input); }
-.login button, .logout button { padding: .8rem 1.4rem; background: var(--pkp-ink); color: var(--pkp-surface); border-radius: var(--pkp-r-pill); cursor: pointer; }
+.login button { padding: .8rem 1.4rem; background: var(--pkp-ink); color: var(--pkp-surface); border-radius: var(--pkp-r-pill); cursor: pointer; }

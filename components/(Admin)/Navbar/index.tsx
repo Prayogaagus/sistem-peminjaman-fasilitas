@@ -204,17 +204,14 @@ export default function Navbar() {
                     </div>
 
                     {/* PROFIL ADMIN */}
-                    <div className={styles.adminProfile}>
+                    <Link href="/Admin/Profil" className={styles.adminProfile}
+                        aria-label="Profil Admin" aria-current={pathname === "/Admin/Profil" ? "page" : undefined}>
                         <span className={styles.adminName}>Admin</span>
 
-                        <div
-                            className={styles.avatar}
-                            aria-label="Profil Admin"
-                            title="Admin"
-                        >
+                        <span className={styles.avatar} aria-hidden="true">
                             AD
-                        </div>
-                    </div>
+                        </span>
+                    </Link>
                 </div>
             </header>
 

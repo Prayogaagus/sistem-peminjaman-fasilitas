@@ -15,3 +15,17 @@
 @media(max-width: 1279px) { .page { margin-inline: 48px; } }
 @media(max-width: 1023px) { .page { margin-inline: 32px; padding-top: 40px; }.layout { grid-template-columns: 1fr; gap: 22px; }.sidebar { position: static; }.profileCard { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 0 17px; text-align: left; }.avatar { grid-row: span 2; margin: 0; }.profileCard h2 { align-self: end; margin: 0; }.verified { align-self: start; }.profileInfo { grid-column: 1 / -1; grid-template-columns: repeat(3,1fr); margin: 18px 0 8px; }.profileCard> :global(button) { grid-column: auto; }.stats { grid-template-columns: repeat(2,minmax(0,1fr)); }.stat>span:last-child { min-height: 0; } }
 @media(max-width: 639px) { .page { margin: 0; padding: 34px 20px 70px; }.pageHeading { margin-bottom: 23px; }.pageHeading h1 { font-size: 34px; }.layout { gap: 17px; }.profileCard { grid-template-columns: 60px 1fr; padding: 19px; gap: 0 13px; }.avatar { width: 60px; height: 60px; grid-row: span 2; }.profileCard h2 { align-self: end; font-size: 17px; }.verified { align-self: start; font-size: 11px; }.profileInfo { grid-template-columns: 1fr; gap: 12px; margin: 17px 0 7px; }.profileCard> :global(button) { grid-column: 1 / -1; }.content { gap: 15px; }.stats { gap: 9px; }.stat { padding: 13px; }.statIcon { margin-bottom: 8px; }.stat strong { font-size: 21px; }.panel { padding: 19px 16px; border-radius: var(--pkp-r-card); }.panelTitle h2 { font-size: 19px; }.booking { grid-template-columns: 92px minmax(0,1fr); gap: 11px; padding: 10px; }.bookingImage { min-height: 100px; }.bookingMain h3 { margin-top: 6px; font-size: 14px; }.bookingMain>p { font-size: 11px; }.bookingMain>small { line-height: 1.4; }.bookingPrice { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; padding-top: 0; font-size: 12px; }.bookingMain { padding-top: 26px; margin-top: -26px; }.bookingActions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }.bookingActions :global(button) { width: 100%; min-height: 42px; padding: 7px 6px; font-size: 11px; }.upcoming { flex-wrap: wrap; }.upcomingTime { width: 100%; margin-left: 65px; }.lineTabs { overflow-x: auto; }.lineTab,.lineActive { white-space: nowrap; }.formPanel :global(button) { width: 100%; }.tableWrap { display: none; }.historyCards { display: grid; gap: 9px; }.historyCards article { display: grid; gap: 8px; padding: 13px; border-radius: var(--pkp-r-input); background: var(--pkp-bg); }.historyCards article>div { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; color: var(--pkp-ink); font-size: 13px; }.historyCards article>span,.historyCards article>small { color: var(--pkp-muted); font-size: 12px; }.toast { right: 16px; bottom: 16px; } }
+.identity { display: grid; justify-items: center; }
+.identity > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+.accountActions { display: grid; gap: 10px; }
+.logoutForm { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--pkp-border); }
+.logoutForm .logoutButton { color: var(--pkp-st-ditolak-fg); }
+.logoutForm .logoutButton:hover { background: var(--pkp-st-ditolak-bg); }
+@media (max-width: 1023px) {
+  .profileCard:has(.identity) { display: block; }
+  .identity { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: 14px; }
+  .accountActions { margin-top: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .accountActions { grid-template-columns: 1fr; }
+}

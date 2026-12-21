@@ -24,10 +24,10 @@ export const getPenggunaSaatIni = cache(async () => {
 });
 type Result = { ok: boolean; message: string; errors?: Record<string,string> };
 const signedOut: Result = { ok: false, message: "Silakan masuk kembali." };
-export async function updateProfil(input: { nama: string; email: string; no_hp: string }): Promise<Result> {
+export async function updateProfil(input: { nama: string; email: string; no_hp: string }, role: Role = "peminjam"): Promise<Result> {
   const remember = (await sesiSaatIni())?.remember;
   const user = await getPenggunaSaatIni();
-  if (user?.role !== "peminjam") return signedOut;
+  if (user?.role !== role) return signedOut;
   const result = z.object({
     nama: z.string().trim().min(2).max(120), email: z.email().trim().toLowerCase().max(160),
     no_hp: z.string().trim().max(20).refine(no => !no || /^(?:\+62|62|0)8[1-9][0-9]{6,11}$/.test(no.replace(/[\s-]/g, ""))),
@@ -35,7 +35,7 @@ export async function updateProfil(input: { nama: string; email: string; no_hp: 
   if (!result.success) return { ok: false, message: "Periksa kembali data profil.", errors: Object.fromEntries(result.error.issues.map(x => [x.path[0], "Nilai tidak valid."])) };
   const { nama, email, no_hp } = result.data;
   try {
-    const updated = await prisma.pengguna.update({ where: { id: Number(user.id), role: "peminjam", isActive: true },
+    const updated = await prisma.pengguna.update({ where: { id: Number(user.id), role, isActive: true },
       data: { namaLengkap: nama, email, noHp: no_hp || null }, select: { id: true, role: true, updatedAt: true } });
     await simpanSesi(updated, remember);
   } catch (error) {
@@ -45,14 +45,14 @@ export async function updateProfil(input: { nama: string; email: string; no_hp: 
   }
   return { ok: true, message: "Profil berhasil diperbarui." };
 }
-export async function gantiKataSandi(input: { lama: string; baru: string; ulangi: string }): Promise<Result> {
+export async function gantiKataSandi(input: { lama: string; baru: string; ulangi: string }, role: Role = "peminjam"): Promise<Result> {
   const remember = (await sesiSaatIni())?.remember;
   const user = await getPenggunaSaatIni();
-  if (user?.role !== "peminjam") return signedOut;
+  if (user?.role !== role) return signedOut;
   const data = z.object({ lama: z.string().min(1), baru: z.string().min(8).regex(/[A-Za-z]/).regex(/\d/).refine(s => Buffer.byteLength(s) <= 72), ulangi: z.string() })
     .refine(x => x.baru === x.ulangi, { path: ["ulangi"] }).safeParse(input);
   if (!data.success) return { ok: false, message: "Periksa kembali kata sandi.", errors: Object.fromEntries(data.error.issues.map(x => [x.path[0], "Kata sandi tidak valid atau tidak cocok."])) };
-  const where = { id: Number(user.id), role: "peminjam" as const, isActive: true };
+  const where = { id: Number(user.id), role, isActive: true };
   const account = await prisma.pengguna.findFirst({ where, select: { passwordHash: true } });
   if (!account || !await bcrypt.compare(data.data.lama, account.passwordHash)) return { ok: false, message: "Kata sandi saat ini tidak sesuai.", errors: { lama: "Periksa kata sandi saat ini." } };
   const updated = await prisma.pengguna.updateManyAndReturn({ where: { ...where, passwordHash: account.passwordHash },
