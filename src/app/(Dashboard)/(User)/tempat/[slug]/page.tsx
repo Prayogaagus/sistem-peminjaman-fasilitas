@@ -75,7 +75,7 @@ async function DetailFasilitas({ params }: PageProps) {
           </div>
         </header>
 
-        <BookingStateProvider initialDate={today} closedSlots={detail.jadwal_ditutup} operatingHours={detail.jam_operasional} bookedSlots={detail.slot_peminjaman} earliestStartAt={earliestStartAt} maxDuration={rules.maks_durasi_jam} selectionMode="range">
+        <BookingStateProvider key={fasilitas.slug} initialDate={today} closedSlots={detail.jadwal_ditutup} operatingHours={detail.jam_operasional} bookedSlots={detail.slot_peminjaman} earliestStartAt={earliestStartAt} maxDuration={rules.maks_durasi_jam} selectionMode="range">
           <div className={styles.contentGrid}>
             <div className={styles.details}>
               <section className={styles.contentSection}>
