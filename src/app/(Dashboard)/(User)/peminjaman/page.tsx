@@ -24,7 +24,9 @@ async function KonfirmasiPeminjaman({ searchParams }: PageProps) {
     <div className={styles.page}>
       <section aria-labelledby="peminjaman-title" className={styles.card}>
         <div aria-hidden="true" className={styles.successIcon}><Check size={27} strokeWidth={2} /></div>
-        <p className={styles.notice} role="status">Permohonan terkirim. Admin memproses maksimal {settings.sla_proses_hari_kerja} hari kerja.</p>
+        <p className={styles.notice} role="status">
+          Permohonan terkirim.{settings.sla_proses_hari_kerja ? ` Admin memproses maksimal ${settings.sla_proses_hari_kerja} hari kerja.` : ""}
+        </p>
         <h1 id="peminjaman-title">Permohonan Anda sedang diproses</h1>
         <p className={styles.code}>Kode peminjaman <strong>{submitted.peminjaman.kode}</strong></p>
         <p className={styles.copy}>Simpan kode ini untuk melihat status permohonan Anda.</p>
