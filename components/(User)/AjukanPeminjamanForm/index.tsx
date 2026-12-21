@@ -40,6 +40,7 @@ type Props = {
   detail: FasilitasDetail;
   eventTypes: JenisAcaraRow[];
   minDate: string;
+  earliestStartAt: number;
   minDaysBefore: number;
   maxDuration: number;
   serviceFee: number;
@@ -65,7 +66,7 @@ function displayDate(value: string) {
   }).format(new Date(`${value}T00:00:00Z`));
 }
 
-function makeInitialState(props: Props): FormState {
+function makeInitialState(props: Pick<Props, "user" | "initialDate" | "initialStartHour" | "initialEndHour">): FormState {
   return {
     currentStep: 1,
     furthestStep: 1,
@@ -100,9 +101,7 @@ function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, ser
   }, [storageKey]);
   const draftSnapshot = useSyncExternalStore(subscribeToDraft, getDraftSnapshot, getServerDraftSnapshot);
   const draftState = useMemo(() => {
-    const initial = makeInitialState({
-      detail, eventTypes, minDate, minDaysBefore, maxDuration, serviceFee, user, initialDate, initialStartHour, initialEndHour,
-    });
+    const initial = makeInitialState({ user, initialDate, initialStartHour, initialEndHour });
     if (!draftSnapshot || draftSnapshot === serverDraftSnapshot) return initial;
     try {
       const draft = JSON.parse(draftSnapshot) as Partial<FormState> & { facilitySlug?: string; version?: number; incomingSchedule?: string | null };
@@ -129,7 +128,7 @@ function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, ser
     } catch {
       return initial;
     }
-  }, [detail, draftSnapshot, eventTypes, incomingSchedule, initialDate, initialEndHour, initialStartHour, maxDuration, minDate, minDaysBefore, serviceFee, user]);
+  }, [detail.fasilitas.slug, draftSnapshot, incomingSchedule, initialDate, initialEndHour, initialStartHour, minDate, user]);
   const [editedState, setEditedState] = useState<FormState | null>(null);
   const state = editedState ?? draftState;
   function setState(next: FormState | ((current: FormState) => FormState)) {
@@ -290,7 +289,11 @@ function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, ser
       try {
         const result = await submitPeminjaman(payload);
         if (result.ok) {
-          sessionStorage.removeItem(storageKey);
+          try {
+            sessionStorage.removeItem(storageKey);
+          } catch {
+            // Storage can be unavailable even after the server accepts the booking.
+          }
           router.push(`/peminjaman?status=terkirim&kode=${encodeURIComponent(result.kode)}`);
           return;
         }
@@ -416,6 +419,7 @@ export default function AjukanPeminjamanForm(props: Props) {
     <BookingStateProvider
       bookedSlots={props.detail.slot_peminjaman}
       closedSlots={props.detail.jadwal_ditutup}
+      earliestStartAt={props.earliestStartAt}
       initialDate={props.initialDate}
       initialEndHour={props.initialEndHour}
       initialStartHour={props.initialStartHour}

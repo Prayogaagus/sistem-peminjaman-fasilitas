@@ -6,7 +6,7 @@ import { getFasilitasBySlug, getJenisAcara } from "@/lib/data/fasilitas";
 import { getPenggunaSaatIni } from "@/lib/data/pengguna";
 import { getAturanPeminjaman } from "@/lib/data/aturan-peminjaman";
 import { prisma } from "@/lib/prisma";
-import { hariIniWIB, tambahHari, tanggalValid } from "@/lib/waktu";
+import { hariIniWIB, tambahHari, tanggalValid, waktuWIB } from "@/lib/waktu";
 import { redirect } from "next/navigation";
 
 type PageProps = {
@@ -55,15 +55,19 @@ async function AjukanPeminjaman({ searchParams }: PageProps) {
     redirect(`/masuk?${new URLSearchParams({ next: `/peminjaman/ajukan?${nextQuery}` })}`);
   }
   if (user.role === "admin") redirect("/Admin");
-  const nowDate = hariIniWIB();
+  const now = new Date();
+  const nowDate = hariIniWIB(now);
   const minDate = tambahHari(nowDate, rules.min_pengajuan_hari_sebelum);
+  const earliestStartAt = Math.max(+now + 1, +waktuWIB(minDate, "00:00"));
   const initialDate = requestedDate && requestedDate >= minDate ? requestedDate : minDate;
-  const initialTimeIsValid = requestedDate !== undefined && requestedDate >= minDate && hasRequestedHours;
+  const initialTimeIsValid = requestedDate !== undefined && hasRequestedHours
+    && +waktuWIB(requestedDate, `${requestedStart}:00`) >= earliestStartAt;
   return (
     <AjukanPeminjamanForm
       detail={detail}
       eventTypes={eventTypes}
       minDate={minDate}
+      earliestStartAt={earliestStartAt}
       minDaysBefore={rules.min_pengajuan_hari_sebelum}
       maxDuration={rules.maks_durasi_jam}
       serviceFee={rules.biaya_layanan}
