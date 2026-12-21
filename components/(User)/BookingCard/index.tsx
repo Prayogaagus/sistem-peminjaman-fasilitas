@@ -103,6 +103,11 @@ export function BookingStateProvider({
 
   const setSelectedRange = (date: string, start: number, end: number) => {
     setSelectedDateValue(date);
+    if (selectionMode === "range" && end === -1 && isRangeAvailable(start, start + 1, date)) {
+      setStartHourValue(start);
+      setEndHourValue(-1);
+      return;
+    }
     if (start < 0 || end <= start) {
       setStartHourValue(-1);
       setEndHourValue(-1);
@@ -113,6 +118,13 @@ export function BookingStateProvider({
   };
 
   const setStartHour = (hour: number) => {
+    if (selectionMode === "range") {
+      if (!isRangeAvailable(hour, hour + 1)) return;
+      setStartHourValue(hour);
+      setEndHourValue(-1);
+      return;
+    }
+
     const closing = hoursForDate(selectedDate)
       ? batasJam(hoursForDate(selectedDate)!.jam_tutup, false)
       : hour + 1;
@@ -132,22 +144,17 @@ export function BookingStateProvider({
   const selectHour = (hour: number) => {
     if (selectionMode === "range") {
       if (startHour < 0 || endHour >= 0) {
-        if (isUnavailable(hour)) return null;
+        if (!isRangeAvailable(hour, hour + 1)) return null;
         setStartHourValue(hour);
         setEndHourValue(-1);
         return { date: selectedDate, start: hour, end: -1 };
       }
       const start = Math.min(startHour, hour);
       const end = Math.max(startHour, hour);
-      if (isRangeAvailable(start, end)) {
-        setStartHourValue(start);
-        setEndHourValue(end);
-        return { date: selectedDate, start, end };
-      }
-      if (isUnavailable(hour)) return null;
-      setStartHourValue(hour);
-      setEndHourValue(-1);
-      return { date: selectedDate, start: hour, end: -1 };
+      if (!isRangeAvailable(start, end)) return null;
+      setStartHourValue(start);
+      setEndHourValue(end);
+      return { date: selectedDate, start, end };
     }
     if (isRangeAvailable(hour, hour + 1)) {
       setStartHourValue(hour);
