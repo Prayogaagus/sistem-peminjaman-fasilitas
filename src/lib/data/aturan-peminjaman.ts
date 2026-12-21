@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 
-const defaults = { min_pengajuan_hari_sebelum: 3, maks_durasi_jam: 12, biaya_layanan: 0, batas_pembatalan_hari: 1 };
+const defaults = { min_pengajuan_hari_sebelum: 0, maks_durasi_jam: 24, biaya_layanan: 0, batas_pembatalan_hari: 1 };
 export async function getAturanPeminjaman(tx: Prisma.TransactionClient) {
   const rows = await tx.pengaturanSitus.findMany({
     where: { kunci: { in: Object.keys(defaults) } }, select: { kunci: true, nilai: true },

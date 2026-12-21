@@ -23,8 +23,8 @@ const sarana = [
 const jenis = ["Seminar & Pelatihan", "Rapat / Pertemuan", "Pertunjukan & Budaya", "Pendidikan", "Olahraga", "Lainnya"];
 const pengaturan = {
   jam_bantuan_mulai: "08:00", jam_bantuan_selesai: "16:00", estimasi_balas_menit: "5",
-  sla_proses_hari_kerja: "2", min_pengajuan_hari_sebelum: "3", batas_pembatalan_hari: "1",
-  biaya_layanan: "0", maks_durasi_jam: "12", kontak_alamat: "", kontak_telepon: "", kontak_email: "",
+  sla_proses_hari_kerja: "2", min_pengajuan_hari_sebelum: "0", batas_pembatalan_hari: "1",
+  biaya_layanan: "0", maks_durasi_jam: "24", kontak_alamat: "", kontak_telepon: "", kontak_email: "",
 };
 const faq = [
   ["Bagaimana cara mengajukan peminjaman?", "Pilih tempat, cek ketersediaan jadwal, lalu lengkapi formulir 4 langkah dan kirim permohonan Anda."],
