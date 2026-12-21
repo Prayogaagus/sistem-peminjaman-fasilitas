@@ -44,8 +44,8 @@ export function BookingStateProvider({
   bookedSlots,
   closedSlots = [],
   initialDate,
-  initialStartHour = 16,
-  initialEndHour = 18,
+  initialStartHour = -1,
+  initialEndHour = -1,
   selectionMode = "single",
   maxDuration,
 }: ProviderProps) {
@@ -209,7 +209,10 @@ export default function BookingCard({ fasilitas, biayaLayanan, minDate, settings
   const service = Number(biayaLayanan);
   const subtotal = rate * duration;
   const total = subtotal + service;
-  const valid = selectedDate >= minDate && duration >= 1 && isRangeAvailable(startHour, endHour);
+  const dateIsBookable = selectedDate >= minDate;
+  const valid = dateIsBookable && duration >= 1 && isRangeAvailable(startHour, endHour);
+  const earliestDateLabel = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "UTC" })
+    .format(new Date(`${minDate}T00:00:00Z`));
   const query = new URLSearchParams({
     fasilitas: fasilitas.slug,
     tanggal: selectedDate,
@@ -263,7 +266,8 @@ export default function BookingCard({ fasilitas, biayaLayanan, minDate, settings
       </div>
 
       {!operationalHours ? <p className={styles.closed}>Fasilitas tutup pada tanggal ini.</p> : null}
-      {operationalHours && !valid ? <p className={styles.closed}>Pilih rentang waktu minimal satu jam yang tersedia.</p> : null}
+      {!dateIsBookable ? <p className={styles.closed}>Peminjaman dapat diajukan untuk tanggal {earliestDateLabel} atau setelahnya.</p> : null}
+      {operationalHours && dateIsBookable && !valid ? <p className={styles.closed}>Pilih rentang waktu minimal satu jam yang tersedia.</p> : null}
 
       <div className={styles.breakdown}>
         <div className={styles.breakdownRow}>
