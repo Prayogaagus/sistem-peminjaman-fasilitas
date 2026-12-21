@@ -7,7 +7,7 @@ import styles from "./TimeSlots.module.css";
 const formatHour = (hour: number) => `${String(hour).padStart(2, "0")}.00`;
 
 export default function TimeSlots({ variant = "detail", onSelectionChange, errorId }: { variant?: "detail" | "form"; onSelectionChange?: (selection: { date: string; start: number; end: number }) => void; errorId?: string }) {
-  const { selectedDate, startHour, endHour, operationalHours, isUnavailable, isRangeAvailable, selectHour, selectionMode } = useBookingState();
+  const { selectedDate, startHour, endHour, operationalHours, isRangeAvailable, selectHour, selectionMode } = useBookingState();
   const opening = operationalHours ? batasJam(operationalHours.jam_buka, true) : 0;
   const closing = operationalHours ? batasJam(operationalHours.jam_tutup, false) : 0;
   const selectingEnd = selectionMode === "range" && startHour >= 0 && endHour < 0;
@@ -27,7 +27,7 @@ export default function TimeSlots({ variant = "detail", onSelectionChange, error
         <div aria-label="Pilih jam peminjaman" className={styles.grid}>
           {hours.map((hour) => {
             const completesRange = selectingEnd && isRangeAvailable(Math.min(startHour, hour), Math.max(startHour, hour));
-            const unavailable = selectingEnd ? !completesRange : hour === closing || isUnavailable(hour);
+            const unavailable = selectingEnd ? !completesRange : !isRangeAvailable(hour, hour + 1);
             const boundaryLabel = completesRange && hour > startHour ? "jam selesai" : "jam mulai";
             const selectedEnd = hasSelectedRange && hour === endHour;
             const selected = hasSelectedRange ? hour >= startHour && hour <= endHour : hour === startHour;

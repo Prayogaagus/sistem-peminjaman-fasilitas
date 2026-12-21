@@ -4,7 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { CalendarDays, Clock3, MessageCircle, MoveRight } from "lucide-react";
 import Button from "../Button";
 import type { FasilitasRow, JamOperasionalRow, JadwalDitutupRow, SlotPeminjamanRow } from "@/types/venue";
-import { hariISO, jamDitutup, batasJam } from "@/lib/waktu";
+import { hariISO, jamDitutup, batasJam, waktuWIB } from "@/lib/waktu";
 import styles from "./BookingCard.module.css";
 
 type BookingState = {
@@ -33,6 +33,7 @@ type ProviderProps = {
   initialEndHour?: number;
   selectionMode?: "single" | "range";
   maxDuration?: number;
+  earliestStartAt?: number;
 };
 
 const BookingStateContext = createContext<BookingState | null>(null);
@@ -48,6 +49,7 @@ export function BookingStateProvider({
   initialEndHour = -1,
   selectionMode = "single",
   maxDuration,
+  earliestStartAt,
 }: ProviderProps) {
   const [selectedDate, setSelectedDateValue] = useState(initialDate);
   const [startHour, setStartHourValue] = useState(initialStartHour);
@@ -67,6 +69,7 @@ export function BookingStateProvider({
   const isRangeAvailable = (start: number, end: number, date = selectedDate) => {
     const hours = hoursForDate(date);
     if (!hours || end - start < 1 || (maxDuration !== undefined && end - start > maxDuration) || start < batasJam(hours.jam_buka, true) || end > batasJam(hours.jam_tutup, false)) return false;
+    if (earliestStartAt !== undefined && +waktuWIB(date, `${start}:00`) < earliestStartAt) return false;
     for (let hour = start; hour < end; hour += 1) {
       if (isUnavailable(hour, date)) return false;
     }
@@ -202,11 +205,11 @@ const formatRupiah = (value: number) =>
 const formatHour = (hour: number) => `${String(hour).padStart(2, "0")}.00`;
 
 export default function BookingCard({ fasilitas, biayaLayanan, minDate, settings }: BookingCardProps) {
-  const { selectedDate, startHour, endHour, operationalHours, isUnavailable, isRangeAvailable, setSelectedDate, setStartHour, setEndHour } = useBookingState();
+  const { selectedDate, startHour, endHour, operationalHours, isRangeAvailable, setSelectedDate, setStartHour, setEndHour } = useBookingState();
   const opening = operationalHours ? batasJam(operationalHours.jam_buka, true) : 0;
   const closing = operationalHours ? batasJam(operationalHours.jam_tutup, false) : 0;
   const startOptions = Array.from({ length: Math.max(0, closing - opening) }, (_, index) => opening + index)
-    .filter((hour) => !isUnavailable(hour));
+    .filter((hour) => isRangeAvailable(hour, hour + 1));
   const endOptions = startHour >= 0
     ? Array.from({ length: Math.max(0, closing - startHour) }, (_, index) => startHour + index + 1)
       .filter((hour) => isRangeAvailable(startHour, hour))
@@ -300,7 +303,7 @@ export default function BookingCard({ fasilitas, biayaLayanan, minDate, settings
       ) : (
         <button className={styles.submit} disabled type="button">Ajukan Peminjaman</button>
       )}
-      <p className={styles.processing}>Permohonan diproses admin maksimal {settings.sla_proses_hari_kerja} hari kerja.</p>
+      {settings.sla_proses_hari_kerja ? <p className={styles.processing}>Permohonan diproses admin maksimal {settings.sla_proses_hari_kerja} hari kerja.</p> : null}
       <a className={styles.help} href="/beranda#bantuan">
         <span className={styles.helpIcon}><MessageCircle aria-hidden="true" size={16} strokeWidth={1.8} /></span>
         <span><strong>Butuh bantuan?</strong><small>Chat dengan admin · {settings.jam_bantuan_mulai}–{settings.jam_bantuan_selesai}</small></span>
