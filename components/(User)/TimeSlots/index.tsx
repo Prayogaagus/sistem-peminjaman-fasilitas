@@ -12,8 +12,7 @@ export default function TimeSlots({ variant = "detail", onSelectionChange, error
   const closing = operationalHours ? batasJam(operationalHours.jam_tutup, false) : 0;
   const selectingEnd = selectionMode === "range" && startHour >= 0 && endHour < 0;
   const hasSelectedRange = startHour >= 0 && endHour > startHour;
-  const showClosing = selectingEnd || (hasSelectedRange && endHour === closing);
-  const hours = Array.from({ length: Math.max(0, closing - opening + (showClosing ? 1 : 0)) }, (_, index) => opening + index);
+  const hours = Array.from({ length: Math.max(0, closing - opening + (selectionMode === "range" ? 1 : 0)) }, (_, index) => opening + index);
   const selectedDateLabel = new Intl.DateTimeFormat("id-ID", {
     weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
   }).format(new Date(`${selectedDate}T00:00:00Z`));
@@ -34,7 +33,7 @@ export default function TimeSlots({ variant = "detail", onSelectionChange, error
             const selected = hasSelectedRange ? hour >= startHour && hour <= endHour : hour === startHour;
             const hourLabel = formatHour(hour);
             const label = selectedEnd ? `${hourLabel}, jam selesai dipilih`
-              : unavailable ? `${hourLabel} tidak tersedia`
+              : unavailable ? `${hourLabel}${hour === closing ? ", jam tutup" : " tidak tersedia"}`
               : selectionMode === "range" ? `${hourLabel}, pilih sebagai ${boundaryLabel}` : hourLabel;
             return (
               <button
