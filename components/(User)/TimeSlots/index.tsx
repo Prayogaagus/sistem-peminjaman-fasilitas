@@ -27,7 +27,7 @@ export default function TimeSlots({ variant = "detail", onSelectionChange, error
         <div aria-label="Pilih jam peminjaman" className={styles.grid}>
           {hours.map((hour) => {
             const completesRange = selectingEnd && isRangeAvailable(Math.min(startHour, hour), Math.max(startHour, hour));
-            const unavailable = !completesRange && (hour === closing || isUnavailable(hour));
+            const unavailable = selectingEnd ? !completesRange : hour === closing || isUnavailable(hour);
             const boundaryLabel = completesRange && hour > startHour ? "jam selesai" : "jam mulai";
             const selectedEnd = hasSelectedRange && hour === endHour;
             const selected = hasSelectedRange ? hour >= startHour && hour <= endHour : hour === startHour;
@@ -38,7 +38,7 @@ export default function TimeSlots({ variant = "detail", onSelectionChange, error
             return (
               <button
                 aria-pressed={selected}
-                className={`${styles.slot} ${unavailable && !selectedEnd ? styles.booked : ""} ${selected ? styles.selected : ""}`}
+                className={`${styles.slot} ${unavailable && !selected ? styles.booked : ""} ${selected ? styles.selected : ""}`}
                 disabled={unavailable}
                 aria-label={label}
                 key={hour}
