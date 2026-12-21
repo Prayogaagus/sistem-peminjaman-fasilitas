@@ -49,7 +49,7 @@ export default function TimeSlots({ variant = "detail", onSelectionChange, error
                 type="button"
               >
                 {hourLabel}
-                {selectedEnd ? <small className={styles.endLabel}>Selesai</small> : null}
+                {selectedEnd || hour === closing ? <small className={styles.endLabel}>{selectedEnd ? "Selesai" : "Jam tutup"}</small> : null}
               </button>
             );
           })}
