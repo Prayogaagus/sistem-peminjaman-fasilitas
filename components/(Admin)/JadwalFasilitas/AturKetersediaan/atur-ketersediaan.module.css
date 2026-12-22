@@ -241,6 +241,16 @@
     background: #fffafa;
 }
 
+.statusOption:has(input:disabled) {
+    opacity: 0.58;
+    cursor: not-allowed;
+}
+
+.statusOption:has(input:disabled):hover {
+    border-color: #d9dde3;
+    background: #ffffff;
+}
+
 .statusOption input {
     width: 16px;
     height: 16px;
@@ -259,6 +269,13 @@
 
 .statusOption:has(input:checked) span {
     font-weight: 600;
+}
+
+.statusHint {
+    margin: 0 0 2px;
+    color: #777e89;
+    font-size: 11px;
+    line-height: 1.5;
 }
 
 /* =====================================

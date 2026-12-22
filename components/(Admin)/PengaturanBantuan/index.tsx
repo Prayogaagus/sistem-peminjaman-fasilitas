@@ -72,7 +72,6 @@ export default function PengaturanBantuan({ initial, faq }: { initial: BantuanSe
   return (
     <div className={styles.page}>
       <header className={styles.heading}>
-        <p>Pengaturan</p>
         <h1>Pengaturan Bantuan</h1>
         <span>Atur kontak yang dihubungi pengguna dan waktu layanan bantuan di halaman situs.</span>
       </header>

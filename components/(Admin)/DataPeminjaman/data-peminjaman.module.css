@@ -27,16 +27,6 @@
     margin-bottom: 20px;
 }
 
-.pageHeader::before {
-    content: "PEMINJAMAN";
-    display: block;
-    margin-bottom: 7px;
-    color: #d92c2c;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-}
-
 .pageHeader h1 {
     margin: 0 0 4px;
     color: #282421;

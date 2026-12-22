@@ -8,9 +8,9 @@
 
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 24px;
 
-    padding: 15px 0 20px;
+    padding: 12px 0 24px;
     box-sizing: border-box;
 }
 
@@ -25,7 +25,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 24px;
+    padding: 4px 0 2px;
 }
 
 .headerText {
@@ -35,32 +36,28 @@
 .eyebrow {
     display: block;
 
-    margin-bottom: 5px;
-
+    margin-bottom: 7px;
     color: #d92323;
-
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.12em;
 }
 
 .headerTitle {
     margin: 0;
 
     color: #252525;
-
-    font-size: 27px;
+    font-family: var(--font-heading), sans-serif;
+    font-size: clamp(28px, 2vw, 34px);
     font-weight: 700;
     line-height: 1.2;
 }
 
 .headerDescription {
-    margin: 5px 0 0;
-
+    margin: 8px 0 0;
     color: #888888;
-
-    font-size: 10px;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 1.55;
 }
 
 /* =====================================
@@ -71,7 +68,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 10px;
+    gap: 12px;
 
     flex-shrink: 0;
 }
@@ -81,21 +78,19 @@
 ===================================== */
 
 .searchBox {
-    width: 230px;
-    height: 36px;
+    width: min(290px, 30vw);
+    min-height: 44px;
     box-sizing: border-box;
 
     display: flex;
     align-items: center;
     gap: 9px;
 
-    padding: 0 12px;
-
+    padding: 0 14px;
     background: #ffffff;
     border: 1px solid #d8d2ce;
-    border-radius: 20px;
-
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    border-radius: var(--pkp-r-pill);
+    box-shadow: 0 2px 8px rgba(60, 30, 10, 0.04);
 
     transition:
         border-color 0.2s ease,
@@ -104,16 +99,14 @@
 
 .searchBox:focus-within {
     border-color: #e52525;
-
-    box-shadow:
-        0 0 0 3px rgba(229, 37, 37, 0.09);
+    box-shadow: 0 0 0 3px rgba(229, 37, 37, 0.09);
 }
 
 .searchIcon {
     flex-shrink: 0;
 
     color: #777777;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .searchInput {
@@ -129,7 +122,7 @@
     color: #333333;
 
     font-family: inherit;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 500;
 }
 
@@ -148,31 +141,28 @@
 ===================================== */
 
 .addButton {
-    min-height: 36px;
+    min-height: 44px;
     box-sizing: border-box;
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-
-    padding: 0 15px;
-
+    gap: 8px;
+    padding: 0 18px;
     background: #e52525;
     color: #ffffff;
-
     border: 1px solid #d91f1f;
-    border-radius: 20px;
+    border-radius: var(--pkp-r-pill);
 
     font-family: inherit;
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 600;
 
     white-space: nowrap;
     cursor: pointer;
 
     transition:
-        background 0.2s ease,
+        filter 0.2s ease,
         transform 0.2s ease;
 }
 
@@ -201,9 +191,8 @@
     min-width: 0;
 
     display: grid;
-    grid-template-columns: minmax(0, 2.1fr) minmax(220px, 1fr);
-
-    gap: 20px;
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+    gap: 24px;
 
     align-items: stretch;
 }
@@ -235,7 +224,7 @@
 
 @media (max-width: 1000px) {
     .dashboard {
-        gap: 16px;
+        gap: 20px;
         padding: 15px 0 16px;
     }
 
@@ -250,13 +239,13 @@
 
     .dashboardContent {
         grid-template-columns: minmax(0, 1fr);
-        gap: 14px;
+        gap: 18px;
     }
 
     .dashboardSidebar {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
+        gap: 16px;
     }
 }
 
@@ -272,12 +261,12 @@
     }
 
     .headerTitle {
-        font-size: 23px;
+        font-size: 28px;
     }
 
     .headerActions {
         width: 100%;
-        gap: 8px;
+        gap: 10px;
     }
 
     .searchBox {
@@ -287,8 +276,8 @@
     }
 
     .addButton {
-        padding: 0 11px;
-        font-size: 9px;
+        padding: 0 14px;
+        font-size: 12px;
     }
 
     .dashboardSidebar {

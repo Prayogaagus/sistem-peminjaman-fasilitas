@@ -36,6 +36,10 @@ export default function AturKetersediaan({
     event.preventDefault();
     if (busy) return;
     const id = Number(facility);
+    if (status === "available" && !selected?.closures.length) {
+      setMessage("Belum ada blokir tanggal untuk fasilitas ini. Hari tutup mingguan diatur lewat Ubah jam operasional mingguan.");
+      return;
+    }
     const input = status === "blocked" ? { mode: "closure", id, startDate, endDate, startTime, endTime, note }
       : status === "available" ? { mode: "remove", id, closure: Number(closure) }
       : { mode: "weekly", id, hours: readHours(new FormData(event.currentTarget)) };
@@ -59,8 +63,8 @@ export default function AturKetersediaan({
           {/* Header */}
           <div className={styles.formHeader}>
             <div>
-              <h1>Atur Ketersediaan</h1>
-              <p>Blokir jadwal untuk maintenance</p>
+              <h1>Atur Jam &amp; Blokir Tanggal</h1>
+              <p>Atur hari buka mingguan atau blokir tanggal tertentu untuk perbaikan.</p>
             </div>
 
             <button
@@ -80,7 +84,7 @@ export default function AturKetersediaan({
             <select
               id="facility"
               value={facility}
-              onChange={(event) => { setFacility(event.target.value); setClosure(""); setMessage(""); }}
+              onChange={(event) => { setFacility(event.target.value); setClosure(""); setStatus("blocked"); setMessage(""); }}
               required
             >
               {facilities.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
@@ -154,10 +158,11 @@ export default function AturKetersediaan({
                 name="status"
                 value="available"
                 checked={status === "available"}
+                disabled={busy || !selected?.closures.length}
                 onChange={(event) => setStatus(event.target.value)}
               />
 
-              <span>Buka kembali jadwal yang ditutup</span>
+              <span>Buka kembali blokir tanggal perbaikan</span>
             </label>
 
             <label className={styles.statusOption}>
@@ -166,16 +171,20 @@ export default function AturKetersediaan({
                 name="status"
                 value="blocked"
                 checked={status === "blocked"}
+                disabled={busy}
                 onChange={(event) => setStatus(event.target.value)}
               />
 
-              <span>Blokir (Tidak bisa dipinjam)</span>
+              <span>Blokir tanggal dan jam tertentu</span>
             </label>
             <label className={styles.statusOption}>
-              <input type="radio" name="status" value="weekly" checked={status === "weekly"}
+              <input type="radio" name="status" value="weekly" checked={status === "weekly"} disabled={busy}
                 onChange={event => setStatus(event.target.value)} />
               <span>Ubah jam operasional mingguan</span>
             </label>
+            <p className={styles.statusHint}>
+              Buka kembali hanya menghapus blokir tanggal perbaikan. Hari yang tutup rutin diubah melalui jam operasional mingguan.
+            </p>
           </fieldset>
 
           {status === "weekly" && selected && <HoursFields key={facility} hours={selected.hours} />}
@@ -210,7 +219,7 @@ export default function AturKetersediaan({
             <button
               type="submit"
               className={styles.saveButton}
-              disabled={busy || !selected}
+              disabled={busy || !selected || (status === "available" && !selected.closures.length)}
             >
               Simpan Jadwal
             </button>

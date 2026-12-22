@@ -163,12 +163,6 @@ export default function DataPeminjaman({ bookings }: { bookings: import("./types
     <main className={styles.page}>
       <div className={styles.pageContent}>
         <header className={styles.pageHeader}>
-          <span className={styles.pageEyebrow}>
-            PEMINJAMAN
-          </span>
-
-          <h1>Data Peminjaman</h1>
-
           <p>
             Pantau dan proses seluruh permohonan peminjaman fasilitas
           </p>

@@ -1,4 +1,5 @@
 import "server-only";
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -46,8 +47,9 @@ export async function buatPeminjamanUntukPeminjam(penggunaId: number, input: unk
   const selesai = Number(x.jam_selesai.slice(0, 2));
   const durasiJam = selesai - mulai;
   if (durasiJam < 1) return invalid({ jam: "Jam selesai harus setelah jam mulai." });
-  try {
-    return await prisma.$transaction(async tx => {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      return await prisma.$transaction(async tx => {
       await kunciFasilitasDariSlug(tx, x.fasilitas);
       const [pengguna, jenis, venue, aturan] = await Promise.all([
         tx.pengguna.findFirst({ where: { id: penggunaId, isActive: true, role: "peminjam" }, select: { instansi: true } }),
@@ -83,12 +85,8 @@ export async function buatPeminjamanUntukPeminjam(penggunaId: number, input: unk
       const totalBiaya = venue.hargaPerJam * durasiJam + biayaLayanan;
       if (totalBiaya > 2147483647) return invalid({ jam: "Total biaya terlalu besar untuk durasi ini." });
 
-      const tahun = Number(today.slice(0, 4));
-      const { nomorTerakhir } = await tx.urutanKode.upsert({
-        where: { tahun }, create: { tahun, nomorTerakhir: 1 },
-        update: { nomorTerakhir: { increment: 1 } }, select: { nomorTerakhir: true },
-      });
-      const kode = `PKP-${tahun}-${String(nomorTerakhir).padStart(4, "0")}`;
+      const tahun = today.slice(0, 4);
+      const kode = `PKP-${tahun}-${randomBytes(5).toString("hex").toUpperCase()}`;
       const tanggal = new Date(x.tanggal);
       const booking = await tx.peminjaman.create({ data: {
         kode, penggunaId, fasilitasId: venue.id, jenisAcaraId: jenis.id, instansi: pengguna.instansi,
@@ -106,9 +104,15 @@ export async function buatPeminjamanUntukPeminjam(penggunaId: number, input: unk
       }
       await tx.logStatusPeminjaman.create({ data: { peminjamanId: booking.id, statusKe: "menunggu", changedBy: penggunaId } });
       return { ok: true, kode, total_biaya: String(totalBiaya) };
-    });
-  } catch (error) {
-    if (error instanceof SlotSudahDipesan) return { ok: false, reason: "conflict", message: "Jam sudah dipesan.", errors: { jam: "Jam sudah dipesan." } };
-    throw error;
+      });
+    } catch (error) {
+      if (error instanceof SlotSudahDipesan) return { ok: false, reason: "conflict", message: "Jam sudah dipesan.", errors: { jam: "Jam sudah dipesan." } };
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002" && attempt < 4) continue;
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        return { ok: false, reason: "validation", message: "Kode peminjaman gagal dibuat. Silakan kirim permohonan kembali.", errors: {} };
+      }
+      throw error;
+    }
   }
+  return { ok: false, reason: "validation", message: "Kode peminjaman gagal dibuat. Silakan kirim permohonan kembali.", errors: {} };
 }

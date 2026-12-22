@@ -79,12 +79,12 @@
     justify-content: center;
     gap: 8px;
     min-height: 38px;
-    padding: 0 17px;
+    padding: 0 14px;
     border: 1px solid #df2929;
     border-radius: 20px;
     background: #e52525;
     color: #ffffff;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
@@ -431,7 +431,8 @@
 
     .availabilityButton {
         min-height: 35px;
-        font-size: 11px;
+        padding: 0 11px;
+        font-size: 10px;
     }
 
     .scheduleSection {

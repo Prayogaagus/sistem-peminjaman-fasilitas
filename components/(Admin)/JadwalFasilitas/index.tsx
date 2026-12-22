@@ -132,12 +132,6 @@ export default function JadwalFasilitas({ facilities, today }: { facilities: Awa
                 {/* Header halaman */}
                 <header className={styles.pageHeader}>
                     <div className={styles.headerText}>
-                        <span className={styles.pageEyebrow}>
-                            KETERSEDIAAN
-                        </span>
-
-                        <h1>Jadwal Fasilitas</h1>
-
                         <p>
                             Pantau pemakaian dan atur ketersediaan fasilitas
                         </p>
@@ -149,7 +143,7 @@ export default function JadwalFasilitas({ facilities, today }: { facilities: Awa
                         onClick={() => setIsAvailabilityOpen(true)}
                     >
                         <FaPlus />
-                        <span>Atur Ketersediaan</span>
+                        <span>Atur Jam &amp; Blokir Tanggal</span>
                     </button>
                 </header>
 

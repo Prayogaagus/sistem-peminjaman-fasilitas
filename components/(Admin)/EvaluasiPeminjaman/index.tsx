@@ -40,8 +40,6 @@ export default function EvaluasiPeminjaman({ reviews }: { reviews: Review[] }) {
       <div className={styles.pageContent}>
         <header className={styles.pageHeader}>
           <div className={styles.headerText}>
-            <span className={styles.eyebrow}>ULASAN PENYEWA</span>
-            <h1>Evaluasi Peminjaman</h1>
             <p>Lihat evaluasi dan penilaian dari penyewa.</p>
           </div>
           <div className={styles.facilitySelect}>

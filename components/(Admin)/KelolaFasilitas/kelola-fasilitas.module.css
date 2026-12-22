@@ -43,8 +43,10 @@
 .headerActions {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 10px;
     min-width: 0;
+    flex: 0 1 440px;
 }
 
 /* ========================================
@@ -54,8 +56,11 @@
 .searchBox {
     display: flex;
     align-items: center;
-    width: 270px;
-    height: 40px;
+    flex: 1 1 270px;
+    width: auto;
+    min-width: 0;
+    max-width: 320px;
+    height: 42px;
     overflow: hidden;
     box-sizing: border-box;
     border: 1px solid #e4dfdc;
@@ -130,8 +135,9 @@
 }
 
 .addButton {
-    min-height: 40px;
-    padding: 0 15px;
+    min-height: 42px;
+    padding: 0 16px;
+    flex: 0 0 auto;
     white-space: nowrap;
     font-size: 11px;
     box-shadow: 0 3px 7px rgba(229, 43, 43, 0.13);
@@ -159,7 +165,7 @@
 
 .content {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 290px;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: 18px;
     min-width: 0;
@@ -202,8 +208,17 @@
 
 .filterContainer {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
     margin-bottom: 15px;
+}
+
+.tableHeading {
+    margin: 0 auto 0 0;
+    color: #252525;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
 }
 
 .filterContainer select {
@@ -235,10 +250,30 @@
 .tableWrapper table {
     width: 100%;
     min-width: 620px;
+    table-layout: fixed;
     border-collapse: collapse;
     font-size: 11px;
-    white-space: nowrap;
+    white-space: normal;
 }
+
+.tableWrapper th,
+.tableWrapper td {
+    vertical-align: middle;
+    line-height: 1.45;
+}
+
+.tableWrapper th:nth-child(1),
+.tableWrapper td:nth-child(1) { width: 24%; }
+.tableWrapper th:nth-child(2),
+.tableWrapper td:nth-child(2) { width: 13%; }
+.tableWrapper th:nth-child(3),
+.tableWrapper td:nth-child(3) { width: 18%; }
+.tableWrapper th:nth-child(4),
+.tableWrapper td:nth-child(4) { width: 21%; }
+.tableWrapper th:nth-child(5),
+.tableWrapper td:nth-child(5) { width: 12%; text-align: center; }
+.tableWrapper th:nth-child(6),
+.tableWrapper td:nth-child(6) { width: 12%; text-align: center; }
 
 .tableWrapper th {
     padding: 13px 11px;
@@ -255,6 +290,16 @@
     border-bottom: 1px solid #f0ece9;
     color: #555;
     font-size: 11px;
+}
+
+.tableWrapper td:nth-child(1),
+.tableWrapper td:nth-child(4) {
+    overflow-wrap: anywhere;
+}
+
+.tableWrapper td:nth-child(2),
+.tableWrapper td:nth-child(3) {
+    white-space: nowrap;
 }
 
 .tableWrapper tbody tr {
@@ -303,6 +348,7 @@
 .actionButtons {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 7px;
 }
 
@@ -877,6 +923,52 @@
     background: #c91f1f;
 }
 
+.notice {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    width: min(420px, calc(100vw - 32px));
+    padding: 15px 16px;
+    border: 1px solid;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(30, 20, 15, 0.16);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.noticeSuccess {
+    border-color: #b9e4c5;
+    color: #176b35;
+}
+
+.noticeError {
+    border-color: #f1c4c4;
+    color: #a61e1e;
+}
+
+.notice button {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.notice button:hover {
+    background: rgba(0, 0, 0, 0.06);
+}
+
 /* ========================================
    FOCUS KEYBOARD
 ======================================== */
@@ -923,7 +1015,7 @@
 
 @media (max-width: 1100px) {
     .content {
-        grid-template-columns: minmax(0, 1fr) 270px;
+        grid-template-columns: minmax(0, 1fr);
         gap: 14px;
     }
 
@@ -938,7 +1030,13 @@
 
 @media (max-width: 900px) {
     .header {
+        flex-wrap: wrap;
         align-items: flex-start;
+    }
+
+    .headerActions {
+        flex: 1 1 100%;
+        justify-content: flex-start;
     }
 
     .content {
@@ -974,11 +1072,14 @@
 
     .headerActions {
         width: 100%;
+        flex: 1 1 auto;
+        justify-content: stretch;
     }
 
     .searchBox {
         flex: 1;
         width: auto;
+        max-width: none;
     }
 
     .addButton {

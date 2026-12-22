@@ -25,14 +25,6 @@ export default function Dashboard({ data, options }: { data: Awaited<ReturnType<
       {/* DASHBOARD HEADER */}
       <section className={styles.dashboardHeader}>
         <div className={styles.headerText}>
-          <span className={styles.eyebrow}>
-            RINGKASAN ADMIN
-          </span>
-
-          <h1 className={styles.headerTitle}>
-            Dashboard
-          </h1>
-
           <p className={styles.headerDescription}>
             Ringkasan aktivitas peminjaman fasilitas
             {dateLabel && ` · ${dateLabel}`}

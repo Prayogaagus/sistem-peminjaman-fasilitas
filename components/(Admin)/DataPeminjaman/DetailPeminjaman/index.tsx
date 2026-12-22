@@ -40,7 +40,6 @@ export default function DetailPeminjaman({ data }: { data: NonNullable<Awaited<R
         <FaArrowLeft aria-hidden="true" /> Kembali ke daftar
       </Link>
       <header className={styles.pageHeader}>
-        <span className={styles.eyebrow}>PEMINJAMAN</span>
         <h1>Detail Peminjaman</h1>
         <p>Lihat informasi peminjam, kegiatan, fasilitas, dan jadwal penggunaan.</p>
       </header>

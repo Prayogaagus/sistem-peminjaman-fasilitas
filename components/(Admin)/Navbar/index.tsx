@@ -49,7 +49,6 @@ export default function Navbar() {
                         </strong>
                     </div>
 
-                    <span className={styles.adminLabel}>Admin</span>
                 </Link>
 
                 {/* MENU NAVIGASI */}

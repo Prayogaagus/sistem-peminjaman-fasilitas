@@ -27,7 +27,6 @@ export default async function AuthPage({ mode, next }: { mode: "masuk" | "daftar
       </div>
       <div className={styles.grid}>
         <aside className={styles.intro}>
-          <p className={styles.eyebrow}>Penyewaan venue · Pangkalpinang</p>
           <h2>{register ? <>Mulai pinjam <em>tempat</em> dalam hitungan menit</> : <>Pinjam <em>tempat</em> acara dengan mudah</>}</h2>
           <p className={styles.description}>Satu akun untuk menjelajahi venue, mengecek jadwal, dan mengajukan peminjaman secara online.</p>
           <ul>{["Cek jadwal langsung", "Ajukan dalam 4 langkah", "Struk digital"].map(text =>

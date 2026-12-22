@@ -37,8 +37,8 @@ async function DetailFasilitas({ params }: PageProps) {
   const { fasilitas, foto_fasilitas: photos } = detail;
   const gallery = [...photos].sort((a, b) => a.urutan - b.urutan);
   const placeholder = "/images/venue-placeholder.svg";
-  const imageAt = (index: number) => gallery[index]?.url || placeholder;
-  const altAt = (index: number) => gallery[index]?.teks_alt || `${fasilitas.nama}, foto ${index + 1}`;
+  const imageAt = (index: number) => gallery[index]?.url || gallery[0]?.url || placeholder;
+  const altAt = (index: number) => gallery[index]?.teks_alt || gallery[0]?.teks_alt || `${fasilitas.nama}, foto ${index + 1}`;
   const rating = Number(fasilitas.rating_rata).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const amenities = detail.fasilitas_sarana.map(({ sarana }) => sarana);
   const firstOpenDay = detail.jam_operasional.find((hours) => hours.buka);

@@ -69,7 +69,7 @@ erDiagram
   percakapan ||--o{ pesan_percakapan : "berisi"
 ```
 
-**20 tabel** (termasuk `urutan_kode` untuk nomor peminjaman).
+**20 tabel** (termasuk `urutan_kode` yang dipakai seed untuk kode demo berurutan).
 
 | Kelompok | Tabel |
 |---|---|
@@ -108,7 +108,7 @@ erDiagram
 | Profil: Jadwal Mendatang | `peminjaman` status `disetujui`, `tanggal >= hari ini` |
 | Profil: Pengaturan Akun / Kata Sandi | `pengguna` (`nama_lengkap`, `email`, `no_hp`, `password_hash`) |
 | Profil: Riwayat Peminjaman | `peminjaman` status `selesai` |
-| Modal Struk (PKP-2026-0006, rincian, total) | `struk` + `peminjaman` + `fasilitas` |
+| Modal Struk (PKP-2026-7A4F92C1D3, rincian, total) | `struk` + `peminjaman` + `fasilitas` |
 | Modal Detail (jenis acara, peserta, jadwal, total) | `peminjaman` + `jenis_acara` + `fasilitas` |
 | Bantuan: chat admin & jam 08.00–16.00 | `percakapan`, `pesan_percakapan`, `pengaturan_situs` (`jam_bantuan_*`) |
 | Bantuan: Pertanyaan Umum | `faq` |
@@ -380,7 +380,7 @@ model JenisAcara {                                         // "Seminar & Pelatih
 
 model Peminjaman {
   id           Int    @id @default(autoincrement())
-  kode         String @unique @db.VarChar(20)              // "PKP-2026-0006"
+  kode         String @unique @db.VarChar(20)              // PKP-TAHUN- + 10 karakter hex acak
   penggunaId   Int    @map("pengguna_id")
   fasilitasId  Int    @map("fasilitas_id")
   jenisAcaraId Int    @map("jenis_acara_id")
@@ -482,7 +482,7 @@ model Struk {                                              // Struk Peminjaman
   @@map("struk")
 }
 
-model UrutanKode {                                         // nomor PKP-TAHUN-URUT yang atomik
+model UrutanKode {                                         // penghitung kode berurutan untuk seed demo
   tahun         Int @id
   nomorTerakhir Int @default(0) @map("nomor_terakhir")
 
@@ -721,14 +721,13 @@ FROM (SELECT ROUND(AVG(rating)::numeric, 1) AS rata, COUNT(*)::int AS jumlah
 WHERE f.id = $1;
 ```
 
-**Nomor peminjaman `PKP-TAHUN-URUT`** — atomik, di dalam transaksi yang sama dengan pembuatan peminjaman:
+**Kode peminjaman `PKP-TAHUN-RANDOM`** — dibuat dengan 10 karakter heksadesimal acak dan tetap dilindungi indeks unik pada `peminjaman.kode`. Jika terjadi benturan kode yang sangat jarang, transaksi mencoba membuat kode baru.
 
-```sql
-INSERT INTO urutan_kode (tahun, nomor_terakhir) VALUES ($1, 1)
-ON CONFLICT (tahun) DO UPDATE SET nomor_terakhir = urutan_kode.nomor_terakhir + 1
-RETURNING nomor_terakhir;
--- kode = 'PKP-' || tahun || '-' || LPAD(nomor_terakhir::text, 4, '0')
+```text
+PKP-2026-7A4F92C1D3
 ```
+
+`urutan_kode` masih dipakai seed untuk nomor contoh deterministik, bukan untuk permohonan baru.
 
 **Job otomatis status** (route cron, jalankan tiap 5–15 menit)
 

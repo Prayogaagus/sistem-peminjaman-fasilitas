@@ -39,6 +39,7 @@ export default function KelolaFasilitas({ facilities, options }: Awaited<ReturnT
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [confirmAction, setConfirmAction] =
         useState<ConfirmAction>(null);
+    const [notice, setNotice] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
     // Pencarian dan filter fasilitas.
     const filteredFacilities = facilities.filter((facility) => {
@@ -98,7 +99,7 @@ export default function KelolaFasilitas({ facilities, options }: Awaited<ReturnT
             setSaving(true);
             try {
                 const result = await hapusFasilitasAdmin(Number(facilityId));
-                alert(result.message);
+                setNotice({ type: result.ok ? "success" : "error", message: result.message });
                 if (!result.ok) return;
             } finally {
                 setSaving(false);
@@ -119,7 +120,6 @@ export default function KelolaFasilitas({ facilities, options }: Awaited<ReturnT
             {/* Header halaman */}
             <header className={styles.header}>
                 <div className={styles.pageTitle}>
-                    <h1>Kelola Fasilitas</h1>
                     <p>
                         Kelola informasi, harga, dan ketersediaan fasilitas.
                     </p>
@@ -165,6 +165,7 @@ export default function KelolaFasilitas({ facilities, options }: Awaited<ReturnT
                 {/* Tabel fasilitas */}
                 <div className={styles.tableCard}>
                     <div className={styles.filterContainer}>
+                        <h2 className={styles.tableHeading}>Daftar Fasilitas</h2>
                         <select
                             value={statusFilter}
                             onChange={(event) => {
@@ -393,6 +394,16 @@ export default function KelolaFasilitas({ facilities, options }: Awaited<ReturnT
                             </button>
                         </div>
                     </div>
+                </div>
+            )}
+            {notice && (
+                <div
+                    className={`${styles.notice} ${notice.type === "success" ? styles.noticeSuccess : styles.noticeError}`}
+                    role={notice.type === "error" ? "alert" : "status"}
+                    aria-live={notice.type === "error" ? "assertive" : "polite"}
+                >
+                    <span>{notice.message}</span>
+                    <button type="button" onClick={() => setNotice(null)} aria-label="Tutup pemberitahuan">×</button>
                 </div>
             )}
         </main>

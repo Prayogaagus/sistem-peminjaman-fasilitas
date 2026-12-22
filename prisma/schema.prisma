@@ -31,12 +31,6 @@ enum StatusPeminjaman {
   @@map("status_peminjaman")
 }
 
-enum StatusPercakapan {
-  terbuka
-  ditutup
-  @@map("status_percakapan")
-}
-
 // ========================== PENGGUNA ==========================
 
 model Pengguna {
@@ -65,9 +59,6 @@ model Pengguna {
   peminjamanDiproses  Peminjaman[]          @relation("PeminjamanProcessedBy")
   logStatus           LogStatusPeminjaman[]
   ulasan              Ulasan[]
-  percakapan          Percakapan[]          @relation("PercakapanPengguna")
-  percakapanDitangani Percakapan[]          @relation("PercakapanHandledBy")
-  pesan               PesanPercakapan[]
 
   @@index([role])
   @@map("pengguna")
@@ -237,7 +228,7 @@ model JenisAcara {                                         // "Seminar & Pelatih
 
 model Peminjaman {
   id           Int    @id @default(autoincrement())
-  kode         String @unique @db.VarChar(20)              // "PKP-2026-0006"
+  kode         String @unique @db.VarChar(20)              // PKP-TAHUN- + 10 karakter hex acak
   penggunaId   Int    @map("pengguna_id")
   fasilitasId  Int    @map("fasilitas_id")
   jenisAcaraId Int    @map("jenis_acara_id")
@@ -284,7 +275,6 @@ model Peminjaman {
   log        LogStatusPeminjaman[]
   struk      Struk?
   ulasan     Ulasan?
-  percakapan Percakapan[]
 
   @@index([penggunaId, status, tanggal])
   @@index([fasilitasId, tanggal])
@@ -339,7 +329,7 @@ model Struk {                                              // Struk Peminjaman
   @@map("struk")
 }
 
-model UrutanKode {                                         // nomor PKP-TAHUN-URUT yang atomik
+model UrutanKode {                                         // penghitung kode berurutan untuk seed demo
   tahun         Int @id
   nomorTerakhir Int @default(0) @map("nomor_terakhir")
 
@@ -375,40 +365,6 @@ model Ulasan {
 }
 
 // ===================== BANTUAN & KONFIGURASI ===================
-
-model Percakapan {                                         // "Chat dengan Admin"
-  id           Int              @id @default(autoincrement())
-  penggunaId   Int              @map("pengguna_id")
-  peminjamanId Int?             @map("peminjaman_id")      // opsional: chat terkait satu peminjaman
-  handledBy    Int?             @map("handled_by")         // admin yang menangani
-  status       StatusPercakapan @default(terbuka)
-  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  closedAt     DateTime?        @map("closed_at") @db.Timestamptz(3)
-
-  pengguna   Pengguna    @relation("PercakapanPengguna", fields: [penggunaId], references: [id], onDelete: Cascade)
-  peminjaman Peminjaman? @relation(fields: [peminjamanId], references: [id], onDelete: SetNull)
-  admin      Pengguna?   @relation("PercakapanHandledBy", fields: [handledBy], references: [id], onDelete: SetNull)
-  pesan      PesanPercakapan[]
-
-  @@index([penggunaId, status])
-  @@index([handledBy, status])
-  @@map("percakapan")
-}
-
-model PesanPercakapan {
-  id           Int       @id @default(autoincrement())
-  percakapanId Int       @map("percakapan_id")
-  senderId     Int       @map("sender_id")
-  isi          String    @db.Text
-  readAt       DateTime? @map("read_at") @db.Timestamptz(3)
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-
-  percakapan Percakapan @relation(fields: [percakapanId], references: [id], onDelete: Cascade)
-  pengirim   Pengguna   @relation(fields: [senderId], references: [id], onDelete: Cascade)
-
-  @@index([percakapanId, createdAt])
-  @@map("pesan_percakapan")
-}
 
 model Faq {                                                // "Pertanyaan umum" di Bantuan
   id         Int     @id @default(autoincrement())
