@@ -23,6 +23,12 @@ const facilitySchema = z.object({
   ])).max(10),
   removeCover: z.boolean(), amenities: z.array(idAdmin).max(100), rules: z.array(z.string().trim().min(1).max(300)).max(30),
   hours: weekly,
+}).superRefine((facility, context) => {
+  if (facility.id) return;
+  if (facility.pricePerHour <= 0)
+    context.addIssue({ code: "custom", path: ["pricePerHour"], message: "Harga harus lebih dari 0." });
+  if (!facility.hours.some(day => day.open))
+    context.addIssue({ code: "custom", path: ["hours"], message: "Aktifkan minimal satu hari." });
 });
 const hoursSelect = { orderBy: { hari: "asc" }, select: { hari: true, isOpen: true, jamBuka: true, jamTutup: true } } as const;
 const renderHours = (rows: { hari: number; isOpen: boolean; jamBuka: Date; jamTutup: Date }[]) =>

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { CalendarDays, Clock3, MessageCircle, MoveRight } from "lucide-react";
+import { CalendarDays, Clock3, MessageCircle } from "lucide-react";
 import Button from "../Button";
 import { bantuanDariPengaturan, tautanBantuan } from "@/lib/bantuan-settings";
 import type { FasilitasRow, JamOperasionalRow, JadwalDitutupRow, SlotPeminjamanRow } from "@/types/venue";
@@ -299,7 +299,6 @@ export default function BookingCard({ fasilitas, biayaLayanan, minDate, settings
 
       {valid ? (
         <Button className={styles.submit} fullWidth href={`/peminjaman/ajukan?${query.toString()}`}>
-          <MoveRight aria-hidden="true" size={17} strokeWidth={1.8} />
           Ajukan Peminjaman
         </Button>
       ) : (

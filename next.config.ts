@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   logging: { serverFunctions: false },
   experimental: {
     agentFeedback: true,
-    // The facility form accepts a 2 MiB image plus the rest of the form.
-    serverActions: { bodySizeLimit: "3mb" },
+    // Cover and up to ten additional 2 MiB images, plus form data.
+    serverActions: { bodySizeLimit: "24mb" },
   },
   cacheComponents: true,
   partialPrefetching: true,

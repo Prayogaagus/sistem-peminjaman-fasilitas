@@ -34,26 +34,13 @@
   gap: 16px;
 }
 
-.arrow, .dot {
+.dot {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   cursor: pointer;
 }
-
-.arrow {
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--pkp-border-strong);
-  border-radius: var(--pkp-r-pill);
-  background: var(--pkp-surface);
-  color: var(--pkp-ink);
-  transition: background-color 180ms ease;
-}
-
-.arrow:hover:not(:disabled) { background: var(--pkp-orange-soft); }
-.arrow:disabled { color: var(--pkp-subtle); opacity: .55; cursor: default; }
 
 .dot {
   min-width: 24px;
@@ -75,7 +62,7 @@
   background: var(--pkp-orange);
 }
 
-.track:focus-visible, .arrow:focus-visible, .dot:focus-visible {
+.track:focus-visible, .dot:focus-visible {
   outline: 2px solid var(--pkp-orange);
   outline-offset: 2px;
 }
@@ -90,5 +77,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .arrow, .dot span { transition: none; }
+  .dot span { transition: none; }
 }

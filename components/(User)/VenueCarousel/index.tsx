@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { FasilitasBeranda } from "@/types/venue";
 import VenueCard from "../VenueCard";
 import styles from "./VenueCarousel.module.css";
@@ -83,9 +82,6 @@ export default function VenueCarousel({ venues }: { venues: FasilitasBeranda[] }
       </div>
       {pageCount > 1 && (
         <nav className={styles.controls} aria-label="Navigasi tempat">
-          <button className={styles.arrow} type="button" aria-label="Tempat sebelumnya" disabled={activePage === 0} onClick={() => goTo(activePage - 1)}>
-            <ChevronLeft size={20} aria-hidden="true" />
-          </button>
           <div className={styles.dots}>
             {Array.from({ length: pageCount }, (_, index) => (
               <button
@@ -98,9 +94,6 @@ export default function VenueCarousel({ venues }: { venues: FasilitasBeranda[] }
               ><span /></button>
             ))}
           </div>
-          <button className={styles.arrow} type="button" aria-label="Tempat berikutnya" disabled={activePage === pageCount - 1} onClick={() => goTo(activePage + 1)}>
-            <ChevronRight size={20} aria-hidden="true" />
-          </button>
         </nav>
       )}
     </div>

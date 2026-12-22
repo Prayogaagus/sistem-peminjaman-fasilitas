@@ -15,7 +15,6 @@ export default function Stepper({ currentStep, furthestStep, onStepChange }: Ste
   return (
     <aside aria-label="Tahapan pengajuan peminjaman" className={styles.stepper}>
       <div className={styles.intro}>
-        <span className={styles.eyebrow}>Peminjaman baru</span>
         <h1>Ajukan peminjaman</h1>
         <p>Lengkapi data berikut. Permohonan diproses admin maksimal 2 hari kerja.</p>
       </div>

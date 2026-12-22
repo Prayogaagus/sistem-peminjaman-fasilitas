@@ -6,7 +6,8 @@ import { CalendarDays, Clock3 } from "lucide-react";
 import Calendar from "../Calendar";
 import Button from "../Button";
 import FormCard from "../FormCard";
-import { SelectField, TextField, TextareaField } from "../Field";
+import { TextField, TextareaField } from "../Field";
+import EventTypeField from "./EventTypeField";
 import ReviewTable from "../ReviewTable";
 import Stepper from "../Stepper";
 import TimeSlots from "../TimeSlots";
@@ -363,7 +364,7 @@ function FormFlow({ detail, eventTypes, minDate, minDaysBefore, maxDuration, ser
             <div className={styles.fieldsStepTwo}>
               <TextField error={state.errors.nama_acara} id="nama_acara" label="Nama acara" onChange={(event) => updateField("nama_acara", event.target.value)} placeholder="Contoh: Workshop Mahasiswa" required value={state.nama_acara} />
               <div className={styles.twoColumns}>
-                <SelectField error={state.errors.jenis_acara_id} id="jenis_acara_id" label="Jenis acara" onChange={(event) => updateField("jenis_acara_id", event.target.value)} options={eventOptions} placeholder="Pilih jenis acara" required value={state.jenis_acara_id} />
+                <EventTypeField error={state.errors.jenis_acara_id} options={eventOptions} value={state.jenis_acara_id} onChange={(value) => updateField("jenis_acara_id", value)} />
                 <TextField error={state.errors.jumlah_peserta} hint={`Maksimal ${detail.fasilitas.kapasitas} orang`} id="jumlah_peserta" inputMode="numeric" label="Jumlah peserta" min={1} onChange={(event) => updateField("jumlah_peserta", event.target.value)} placeholder="Masukkan jumlah" required type="number" value={state.jumlah_peserta} />
               </div>
               <TextareaField error={state.errors.deskripsi_acara} id="deskripsi_acara" label="Deskripsi (opsional)" onChange={(event) => updateField("deskripsi_acara", event.target.value)} placeholder="Jelaskan tujuan dan gambaran acara Anda..." value={state.deskripsi_acara} />

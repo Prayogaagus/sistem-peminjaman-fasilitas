@@ -1,4 +1,6 @@
 .home { width: 100%; overflow: hidden; background: var(--pkp-bg); color: var(--pkp-text); }
+.home > section { scroll-margin-top: 72px; }
+.heroAnchor { position: absolute; top: 0; left: 0; scroll-margin-top: 72px; }
 .hero { position: relative; overflow: hidden; }
 .hero { padding: 56px var(--pkp-gutter) 120px; background: var(--pkp-bg); }
 .heroInner { position: relative; z-index: 1; display: grid; width: min(100%, var(--pkp-container)); grid-template-columns: minmax(0, 528px) minmax(0, 1fr); align-items: center; gap: 56px; margin-inline: auto; }
@@ -23,7 +25,7 @@
 .venuesHeading > div:first-child { max-width: 700px; }
 
 .bookings { background: var(--pkp-bg); padding: 110px var(--pkp-gutter) 72px; }
-.bookingHeading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.bookingHeading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
 .bookingHeading > div:first-child { flex: 0 0 auto; }
 .filters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .filter { min-height: 40px; border: 1px solid var(--pkp-border-strong); border-radius: var(--pkp-r-pill); background: var(--pkp-surface); padding: 9px 16px; color: var(--pkp-text); font-family: var(--font-body), sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; }

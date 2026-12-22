@@ -14,9 +14,5 @@ async function BerandaContent() {
   await connection();
   const [list, rows, faq, settings] = await Promise.all([getFasilitasBeranda(), getPeminjamanPengguna(), getFaq(), getPengaturan()]);
   const venues = list.map(({ fasilitas, foto_sampul }) => ({ ...fasilitas, foto_sampul }));
-  const bookings = rows.map(({ peminjaman, fasilitas, foto }) => ({
-    id: peminjaman.id, status: peminjaman.status, nama_acara: peminjaman.nama_acara, jumlah_peserta: peminjaman.jumlah_peserta,
-    tanggal: peminjaman.tanggal, total_biaya: peminjaman.total_biaya, fasilitas: { nama: fasilitas.nama, slug: fasilitas.slug, foto_sampul: foto },
-  }));
-  return <Beranda venues={venues} bookings={bookings} faq={faq} settings={settings}/>;
+  return <Beranda venues={venues} bookings={rows} faq={faq} settings={settings}/>;
 }

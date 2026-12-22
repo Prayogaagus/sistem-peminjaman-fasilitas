@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import styles from "./FormCard.module.css";
 
 type FormCardProps = {
@@ -31,8 +30,8 @@ export default function FormCard({ step, title, children, onBack, onNext, nextLa
       </div>
       <div className={styles.content}>{children}</div>
       <footer className={styles.actions}>
-        {onBack ? <button className={styles.back} onClick={onBack} type="button"><ArrowLeft aria-hidden="true" size={16} />Kembali</button> : <span className={styles.backPlaceholder} />}
-        <button className={styles.next} disabled={busy} type="submit">{busy ? "Mengirim…" : nextLabel}<ArrowRight aria-hidden="true" size={16} /></button>
+        {onBack && <button className={styles.back} onClick={onBack} type="button">Kembali</button>}
+        <button className={styles.next} disabled={busy} type="submit">{busy ? "Mengirim…" : nextLabel}</button>
       </footer>
     </form>
   );

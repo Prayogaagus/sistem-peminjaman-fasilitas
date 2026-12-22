@@ -1,114 +1,94 @@
-
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import type { ChangeEvent, FormEvent } from "react";
-import styles from "./tambah.module.css";
+import { Building2, X } from "lucide-react";
 import { simpanFasilitasAdmin } from "@/app/(Dashboard)/Admin/actions";
-import FacilityFields, { readFacilityFields } from "../../KelolaFasilitas/FacilityFields";
+import type { CurrentFacility, FacilitySubmission } from "../../KelolaFasilitas/FacilityForm";
+import AddFacilityForm from "./AddFacilityForm";
 import type { FacilityOptions } from "../../KelolaFasilitas/types";
+import styles from "./tambah.module.css";
 
 const subscribe = () => () => {};
 
-type AddFacilityModalProps = {
-  onClose: () => void;
-  options: FacilityOptions;
-};
-
-export default function AddFacilityModal({
-  onClose, options,
-}: AddFacilityModalProps) {
+export default function AddFacilityModal({ onClose, options, current }: {
+  onClose: () => void; options: FacilityOptions; current?: CurrentFacility & { id: string };
+}) {
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const panel = useRef<HTMLDivElement>(null);
+  const confirmation = useRef<HTMLDivElement>(null);
+  const confirmTrigger = useRef<HTMLElement | null>(null);
   const [saving, setSaving] = useState(false);
-
-  const [name, setName] = useState("");
-  const [capacity, setCapacity] = useState("");
-  const [price, setPrice] = useState("150000");
-  const [location, setLocation] = useState("");
-  const [image, setImage] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
   const [message, setMessage] = useState("");
+  const [dirty, setDirty] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [success, setSuccess] = useState(false);
 
-  // Mengunci scroll halaman selama popup terbuka.
+  const requestClose = useCallback(() => {
+    if (saving || success) return;
+    if (dirty) {
+      confirmTrigger.current = document.activeElement as HTMLElement | null;
+      setConfirming(true);
+    } else onClose();
+  }, [dirty, saving, success, onClose]);
 
-useEffect(() => {
-  if (!mounted) return;
-
-  const previousBodyOverflow = document.body.style.overflow;
-  const previousHtmlOverflow = document.documentElement.style.overflow;
-
-  document.body.style.overflow = "hidden";
-  document.documentElement.style.overflow = "hidden";
-
-  return () => {
-    document.body.style.overflow = previousBodyOverflow;
-    document.documentElement.style.overflow = previousHtmlOverflow;
-  };
-}, [mounted]);
-
-
-  // Membersihkan URL preview gambar.
-  useEffect(() => {
-    return () => {
-      if (preview.startsWith("blob:")) {
-        URL.revokeObjectURL(preview);
-      }
-    };
-  }, [preview]);
-
-  function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    if (!["image/jpeg", "image/png"].includes(file.type)) {
-      setMessage("Foto harus berformat JPG atau PNG.");
-      event.target.value = "";
-      setImage(null);
-      setPreview("");
-      return;
-    }
-
-    if (file.size > 2 * 1024 * 1024) {
-      setMessage("Ukuran foto maksimal 2 MB.");
-      event.target.value = "";
-      setImage(null);
-      setPreview("");
-      return;
-    }
-
-    setMessage("");
-    setImage(file);
-    setPreview(URL.createObjectURL(file));
+  function keepEditing() {
+    setConfirming(false);
+    requestAnimationFrame(() => confirmTrigger.current?.focus());
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const facility = {
-      ...readFacilityFields(new FormData(event.currentTarget)),
-      name: name.trim(),
-      capacity: Number(capacity),
-      pricePerHour: Number(price),
-      location: location.trim(),
-      photo: image,
+  useEffect(() => {
+    if (!mounted) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panel.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    return () => {
+      document.body.style.overflow = overflow;
+      if (previous?.isConnected) previous.focus();
     };
+  }, [mounted]);
 
-    if (
-      !facility.name ||
-      !facility.location ||
-      facility.capacity <= 0 ||
-      facility.pricePerHour <= 0
-    ) {
+  useEffect(() => {
+    if (!mounted) return;
+    if (confirming) confirmation.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (confirming) {
+          setConfirming(false);
+          requestAnimationFrame(() => confirmTrigger.current?.focus());
+        } else requestClose();
+      }
+      if (event.key !== "Tab") return;
+      const scope = confirming ? confirmation.current : panel.current;
+      const items = Array.from(scope?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]):not([type="hidden"]):not([type="file"]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]'
+      ) ?? []).filter(item => item.getClientRects().length > 0);
+      if (!items.length) { event.preventDefault(); return; }
+      if (event.shiftKey && document.activeElement === items[0]) { event.preventDefault(); items.at(-1)?.focus(); }
+      else if (!event.shiftKey && document.activeElement === items.at(-1)) { event.preventDefault(); items[0].focus(); }
+    }
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [mounted, confirming, requestClose]);
+
+  useEffect(() => {
+    if (!success) return;
+    const timer = window.setTimeout(onClose, 1600);
+    return () => window.clearTimeout(timer);
+  }, [success, onClose]);
+
+  async function save(facility: FacilitySubmission) {
+    if (!facility.name || !facility.location || facility.capacity <= 0 || facility.pricePerHour <= 0) {
       setMessage("Mohon lengkapi data fasilitas dengan benar.");
       return;
     }
-
     try {
       setSaving(true);
-      const result = await simpanFasilitasAdmin(facility);
-      if (result.ok) onClose();
+      setMessage("");
+      const result = await simpanFasilitasAdmin(current ? { ...facility, id: Number(current.id) } : facility);
+      if (result.ok) setSuccess(true);
       else setMessage(result.message);
     } catch {
       setMessage("Gagal menyimpan data. Silakan coba kembali.");
@@ -118,134 +98,34 @@ useEffect(() => {
   }
 
   if (!mounted) return null;
-
+  if (success) return createPortal(
+    <div className={styles.toast} role="status">{current ? "Perubahan fasilitas disimpan" : "Fasilitas ditambahkan"}</div>, document.body
+  );
   return createPortal(
-    <div className={styles.overlay} onClick={onClose}>
-      <div
-        className={styles.modal}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-title"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className={styles.header}>
-          <h2 id="modal-title">Tambah Fasilitas</h2>
-          <p>Ruangannya bersih dan mudah proses peminjamannya.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.field}>
-            <label htmlFor="facility-name">Nama Fasilitas</label>
-            <input
-              id="facility-name"
-              type="text"
-              placeholder="Aula Pertemuan"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              required
-            />
+    <div className={styles.overlay} onMouseDown={event => { if (event.target === event.currentTarget) requestClose(); }}>
+      <div className={styles.modal} ref={panel} role="dialog" aria-modal="true" aria-labelledby="add-facility-title">
+        <header className={styles.header}>
+          <div className={styles.icon}><Building2 aria-hidden="true" size={24} /></div>
+          <div className={styles.title}>
+            <h2 id="add-facility-title">{current ? "Ubah Fasilitas" : "Tambah Fasilitas"}</h2>
+            <p>{current ? "Perbarui informasi fasilitas yang dipilih." : "Lengkapi data fasilitas agar mudah ditemukan dan dipinjam."}</p>
           </div>
-
-          <div className={styles.formRow}>
-            <div className={styles.field}>
-              <label htmlFor="facility-price">Harga / Jam</label>
-              <select
-                id="facility-price"
-                value={price}
-                onChange={(event) => setPrice(event.target.value)}
-                required
-              >
-                <option value="150000">Rp 150.000</option>
-                <option value="200000">Rp 200.000</option>
-                <option value="250000">Rp 250.000</option>
-                <option value="300000">Rp 300.000</option>
-                <option value="500000">Rp 500.000</option>
-                <option value="750000">Rp 750.000</option>
-                <option value="1000000">Rp 1.000.000</option>
-              </select>
-            </div>
-
-            <div className={styles.field}>
-              <label htmlFor="facility-capacity">
-                Kapasitas (orang)
-              </label>
-              <input
-                id="facility-capacity"
-                type="number"
-                min="1"
-                placeholder="100"
-                value={capacity}
-                onChange={(event) => setCapacity(event.target.value)}
-                required
-              />
-            </div>
+          <button type="button" className={styles.close} aria-label="Tutup" onClick={requestClose} disabled={saving}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </header>
+        <AddFacilityForm options={options} current={current} onSubmit={save} onCancel={requestClose}
+          onDirty={() => setDirty(true)} saving={saving} message={message} />
+        {confirming && <div className={styles.confirmOverlay}>
+          <div ref={confirmation} className={styles.confirm} role="alertdialog" aria-modal="true"
+            aria-labelledby="discard-title" aria-describedby="discard-description">
+            <h2 id="discard-title">Buang perubahan?</h2>
+            <p id="discard-description">Isian fasilitas yang belum disimpan akan hilang.</p>
+            <div><button type="button" onClick={keepEditing}>Lanjut mengisi</button>
+              <button type="button" onClick={onClose}>Buang perubahan</button></div>
           </div>
-
-          <div className={styles.field}>
-            <label htmlFor="facility-location">Lokasi</label>
-            <input
-              id="facility-location"
-              type="text"
-              placeholder="Kecamatan Taman Sari"
-              value={location}
-              onChange={(event) => setLocation(event.target.value)}
-              required
-            />
-          </div>
-
-          <div className={styles.field}>
-            <label>Foto Fasilitas</label>
-
-            <label htmlFor="facility-image" className={styles.uploadArea}>
-              {preview ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={preview}
-                  alt="Preview foto fasilitas"
-                  className={styles.imagePreview}
-                />
-              ) : (
-                <>
-                  <span className={styles.uploadIcon}>⬆</span>
-                  <strong>Unggah Foto</strong>
-                  <span className={styles.uploadHint}>
-                    JPG atau PNG maksimal 2 mb
-                  </span>
-                </>
-              )}
-            </label>
-
-            <input
-              id="facility-image"
-              type="file"
-              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-              onChange={handleImageChange}
-              className={styles.fileInput}
-            />
-          </div>
-
-          <FacilityFields options={options} fieldClass={styles.field} />
-
-          {message && (
-            <p className={styles.message}>{message}</p>
-          )}
-
-          <div className={styles.actions}>
-            <button type="submit" disabled={saving} className={styles.saveButton}>
-              Tambahkan Fasilitas
-            </button>
-
-            <button
-              type="button"
-              className={styles.cancelButton}
-              onClick={onClose}
-            >
-              Batal
-            </button>
-          </div>
-        </form>
+        </div>}
       </div>
-    </div>,
-    document.body,
+    </div>, document.body
   );
 }

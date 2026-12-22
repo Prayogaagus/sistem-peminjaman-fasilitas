@@ -4,7 +4,7 @@ import "./globals.css";
 
 const headingFont = Plus_Jakarta_Sans({
   variable: "--font-heading",
-  weight: ["700", "800"],
+  weight: ["600", "700", "800"],
   subsets: ["latin"],
 });
 

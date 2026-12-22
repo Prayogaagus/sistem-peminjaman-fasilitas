@@ -6,9 +6,11 @@ import { Clock3, Copy, MapPin, MessageCircle, Phone } from "lucide-react";
 import { TextField } from "../../(User)/Field";
 import { bantuanKeys, tautanBantuan, type BantuanSettings } from "@/lib/bantuan-settings";
 import { simpanPengaturanBantuan } from "@/app/(Dashboard)/Admin/PengaturanBantuan-actions";
+import type { FaqRow } from "@/types/venue";
+import FaqManager from "./FaqManager";
 import styles from "./PengaturanBantuan.module.css";
 
-export default function PengaturanBantuan({ initial }: { initial: BantuanSettings }) {
+export default function PengaturanBantuan({ initial, faq }: { initial: BantuanSettings; faq: FaqRow[] }) {
   const [saved, setSaved] = useState(initial);
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -150,6 +152,7 @@ export default function PengaturanBantuan({ initial }: { initial: BantuanSetting
           </section>
         </aside>
       </div>
+      <FaqManager initial={faq} />
     </div>
   );
 }

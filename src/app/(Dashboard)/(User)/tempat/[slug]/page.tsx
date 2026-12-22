@@ -1,9 +1,8 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, MapPin, Star, Users } from "lucide-react";
+import { Check, MapPin, Star, Users } from "lucide-react";
 import BookingCard, { BookingStateProvider } from "../../../../../../components/(User)/BookingCard";
 import Calendar from "../../../../../../components/(User)/Calendar";
 import TimeSlots from "../../../../../../components/(User)/TimeSlots";
@@ -50,10 +49,6 @@ async function DetailFasilitas({ params }: PageProps) {
   return (
     <div className={styles.page}>
       <div className={styles.container}>
-        <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-          <Link href="/tempat">Tempat</Link><ArrowRight aria-hidden="true" size={14} /><span>{fasilitas.nama}</span>
-        </nav>
-
         <section aria-label={`Galeri ${fasilitas.nama}`} className={styles.gallery}>
           <div className={styles.mainPhoto}>
             <Image alt={altAt(0)} className={styles.photo} fill priority sizes="(max-width: 1023px) 100vw, 66vw" src={imageAt(0)} />
@@ -99,10 +94,6 @@ async function DetailFasilitas({ params }: PageProps) {
                 {amenities.length ? <ul className={styles.amenities}>{amenities.map((item) => <li key={item.id}><span><Check aria-hidden="true" size={16} /></span>{item.nama}</li>)}</ul> : <p className={styles.empty}>Informasi fasilitas pendukung belum tersedia.</p>}
               </section>
 
-              <section className={styles.contentSection}>
-                <h2>Ketentuan Sewa</h2>
-                {detail.aturan_fasilitas.length ? <ol className={styles.rules}>{detail.aturan_fasilitas.slice().sort((a, b) => a.urutan - b.urutan).map((rule) => <li key={rule.id}><span>{rule.urutan}</span><p>{rule.isi}</p></li>)}</ol> : <p className={styles.empty}>Informasi ketentuan belum tersedia.</p>}
-              </section>
             </div>
             <BookingCard settings={settings} biayaLayanan={rules.biaya_layanan} fasilitas={fasilitas} minDate={minBookingDate} />
           </div>
@@ -111,7 +102,6 @@ async function DetailFasilitas({ params }: PageProps) {
         <ReviewSection count={fasilitas.jumlah_ulasan} distribution={detail.rating_distribution} rating={rating} reviews={detail.ulasan}
           reviewBookingId={reviewBookingId?.id ?? null} existingReview={reviewBookingId?.ulasan ?? null}
           reviewBlocked={reviewBookingId?.blocked ?? false} />
-        <Link className={styles.backLink} href="/tempat"><ArrowLeft aria-hidden="true" size={16} />Kembali ke daftar tempat</Link>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { SearchX } from "lucide-react";
+import { RotateCcw, SearchX } from "lucide-react";
 import VenueCard from "../VenueCard";
 import SearchBar from "../SearchBar";
 import CategoryChips from "../CategoryChips";
@@ -17,11 +17,10 @@ export default function FacilityExplorer({items,total,page,pageCount,categories,
  const params=useSearchParams();const query=params.toString();const start=total===0?0:(page-1)*12+1;const end=Math.min(page*12,total);
  return <>
   <section className={styles.pageHead} aria-labelledby="all-venues-title"><div className={styles.headInner}>
-   <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/beranda">Beranda</Link><span aria-hidden="true">›</span><span aria-current="page">Tempat</span></nav>
-   <div className={styles.titleArea}><div><p className={styles.eyebrow}>Semua tempat</p><h1 id="all-venues-title">Jelajahi semua <span>tempat</span></h1><p className={styles.subtitle}>Temukan venue yang sesuai untuk acara Anda di Pangkalpinang.</p></div></div>
+   <div className={styles.titleArea}><h1 id="all-venues-title">Jelajahi semua <span>tempat</span></h1><p className={styles.subtitle}>Temukan venue yang sesuai untuk acara Anda di Pangkalpinang.</p></div>
    <SearchBar key={params.get("q")??""}/>
    <CategoryChips categories={categories}/>
-   <div className={styles.filterBar}><div className={styles.filterGroup}><FilterDropdown kind="tanggal" today={today}/><FilterDropdown kind="kapasitas" today={today}/><FilterDropdown kind="harga" today={today}/><FilterDropdown kind="sarana" amenities={amenities} today={today}/><Link className={styles.reset} href="/tempat?hal=1">Reset filter</Link></div><div className={styles.sort}><FilterDropdown kind="urut" today={today}/></div></div>
+   <div className={styles.filterBar}><div className={styles.filterGroup}><FilterDropdown kind="tanggal" today={today}/><FilterDropdown kind="kapasitas" today={today}/><FilterDropdown kind="harga" today={today}/><FilterDropdown kind="sarana" amenities={amenities} today={today}/><Link className={styles.reset} href="/tempat?hal=1"><RotateCcw size={16} aria-hidden="true"/>Reset filter</Link></div><div className={styles.sort}><FilterDropdown kind="urut" today={today}/></div></div>
   </div></section>
   <section className={styles.results} aria-label="Daftar tempat"><div className={styles.resultsInner}>
    <ActiveFilters categories={categories} amenities={amenities}/>

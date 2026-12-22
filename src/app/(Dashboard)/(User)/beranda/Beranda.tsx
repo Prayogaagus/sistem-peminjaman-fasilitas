@@ -1,9 +1,11 @@
 "use client";
 
-import type { FasilitasBeranda, PeminjamanBeranda, FaqRow } from "@/types/venue";
+import type { FasilitasBeranda, ProfileBooking, FaqRow } from "@/types/venue";
 import { useState } from "react";
 import Image from "next/image";
 import BookingRow from "../../../../../components/(User)/BookingRow";
+import BookingDetailModal from "../../../../../components/(User)/BookingDetailModal";
+import ReceiptModal from "../../../../../components/(User)/ReceiptModal";
 import Button from "../../../../../components/(User)/Button";
 import Blob from "../../../../../components/(User)/Decor/Blob";
 import HelpSection from "../../../../../components/(User)/HelpSection";
@@ -15,24 +17,28 @@ import styles from "./page.module.css";
 const filters: { label: string; status: BookingStatus | "semua" }[] = [
   { label: "Semua", status: "semua" },
   { label: "Selesai", status: "selesai" },
+  { label: "Disetujui", status: "disetujui" },
   { label: "Berlangsung", status: "berlangsung" },
   { label: "Dibatalkan", status: "dibatalkan" },
   { label: "Ditolak", status: "ditolak" },
 ];
 
-type Props = { venues: FasilitasBeranda[]; bookings: PeminjamanBeranda[]; faq: FaqRow[]; settings: Record<string,string> };
+type Props = { venues: FasilitasBeranda[]; bookings: ProfileBooking[]; faq: FaqRow[]; settings: Record<string,string> };
 export default function Beranda({ venues, bookings, faq, settings }: Props) {
   const [activeFilter, setActiveFilter] = useState<BookingStatus | "semua">(
     "semua",
   );
+  const [modal, setModal] = useState<{ id: string; type: "detail" | "struk" } | null>(null);
+  const selected = bookings.find((item) => item.peminjaman.id === modal?.id);
   const visibleBookings =
     activeFilter === "semua"
       ? bookings
-      : bookings.filter((booking) => booking.status === activeFilter);
+      : bookings.filter((booking) => booking.peminjaman.status === activeFilter);
 
   return (
     <div className={styles.home}>
-      <section aria-labelledby="hero-title" className={styles.hero} id="hero">
+      <section aria-labelledby="hero-title" className={styles.hero} id="beranda">
+        <span className={styles.heroAnchor} id="hero" aria-hidden="true" />
         <Blob className={styles.heroBlobRight} />
         <Blob className={styles.heroBlobLeft} />
         <div className={styles.heroInner}>
@@ -47,9 +53,6 @@ export default function Beranda({ venues, bookings, faq, settings }: Props) {
             </p>
             <div className={styles.heroActions}>
               <Button href="/tempat">Cek Ketersediaan</Button>
-              <Button href="/tempat" variant="ghost">
-                Lihat Semua Tempat
-              </Button>
             </div>
           </div>
           <div
@@ -113,7 +116,7 @@ export default function Beranda({ venues, bookings, faq, settings }: Props) {
               description="Temukan tempat acara yang sesuai dengan kebutuhan Anda."
             />
             <Button href="/tempat" variant="ghost">
-              Lihat semua →
+              Lihat semua
             </Button>
           </div>
           <VenueCarousel venues={venues} />
@@ -151,7 +154,7 @@ export default function Beranda({ venues, bookings, faq, settings }: Props) {
           </div>
           <div aria-live="polite" className={styles.bookingList}>
             {visibleBookings.map((booking) => (
-              <BookingRow booking={booking} key={booking.id} />
+              <BookingRow booking={booking} key={booking.peminjaman.id} onOpen={(type) => setModal({ id: booking.peminjaman.id, type })} />
             ))}
             {visibleBookings.length === 0 ? (
               <p className={styles.empty}>
@@ -165,6 +168,8 @@ export default function Beranda({ venues, bookings, faq, settings }: Props) {
       <HelpSection
         faq={faq} settings={settings}
       />
+      {selected && modal?.type === "detail" && <BookingDetailModal item={selected} onClose={() => setModal(null)} onReceipt={() => setModal({ id: selected.peminjaman.id, type: "struk" })} />}
+      {selected && modal?.type === "struk" && <ReceiptModal item={selected} onClose={() => setModal(null)} />}
     </div>
   );
 }
