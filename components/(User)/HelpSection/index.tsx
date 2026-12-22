@@ -10,6 +10,10 @@ import styles from "./HelpSection.module.css";
 type HelpSectionProps = { faq: FaqRow[]; settings: Record<string,string> };
 
 export default function HelpSection({ faq, settings }: HelpSectionProps) {
+  const whatsappNumber = (settings.kontak_telepon ?? "").replace(/\D/g, "").replace(/^0/, "62");
+  const whatsappHref = whatsappNumber
+    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Halo Admin, saya ingin bertanya tentang peminjaman fasilitas.")}`
+    : undefined;
   return (
     <section aria-labelledby="help-title" className={styles.section} id="bantuan">
       <Blob className={styles.blob} />
@@ -32,7 +36,7 @@ export default function HelpSection({ faq, settings }: HelpSectionProps) {
               <span>Jam layanan · {settings.jam_bantuan_mulai}–{settings.jam_bantuan_selesai} WIB</span>
             </div>
             <div className={styles.actions}>
-              <Button href="#footer">
+              <Button href={whatsappHref} disabled={!whatsappHref}>
                 <MessageCircle aria-hidden="true" size={15} strokeWidth={1.8} />
                 Chat dengan Admin
               </Button>

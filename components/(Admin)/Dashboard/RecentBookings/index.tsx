@@ -76,7 +76,11 @@ export default function RecentBookings({
                                                     ? styles.pending
                                                     : booking.status === "Disetujui"
                                                     ? styles.approved
-                                                    : styles.rejected
+                                                    : booking.status === "Ditolak" || booking.status === "Dibatalkan"
+                                                    ? styles.rejected
+                                                    : booking.status === "Selesai"
+                                                    ? styles.completed
+                                                    : styles.ongoing
                                             }`}
                                         >
                                             {booking.status}

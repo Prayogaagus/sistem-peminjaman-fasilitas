@@ -5,7 +5,6 @@ import { z } from "zod";
 import { wajibAdmin } from "@/lib/data/admin/akses";
 import { hapusFasilitas, idAdmin, simpanFasilitas, simpanJadwal } from "@/lib/data/admin/fasilitas";
 import { aturVisibilitasUlasan } from "@/lib/data/mutasi-ulasan";
-import { jawabUlasan } from "@/lib/data/admin/peminjaman";
 import { bacaPercakapan, kirimPesanAdmin } from "@/lib/data/admin/percakapan";
 import { ubahStatusPeminjaman } from "@/lib/data/status-peminjaman";
 
@@ -59,15 +58,6 @@ export async function simpanJadwalAdmin(input: unknown) {
   const result = await simpanJadwal(await wajibAdmin(), input);
   if (result.ok) refresh(result.slug);
   return result;
-}
-
-export async function tanggapiUlasan(input: unknown) {
-  const admin = await wajibAdmin();
-  const parsed = z.object({ id: idAdmin, reply: z.string().trim().min(1).max(1000) }).safeParse(input);
-  if (!parsed.success) return { ok: false, message: "Isi tanggapan maksimal 1000 karakter." };
-  const ok = await jawabUlasan(admin, parsed.data.id, parsed.data.reply);
-  if (ok) refresh();
-  return { ok, message: ok ? "Tanggapan tersimpan." : "Ulasan tidak ditemukan." };
 }
 
 export async function kirimBalasanAdmin(input: unknown) {

@@ -87,7 +87,6 @@ export default function DetailPeminjaman({ data }: { data: NonNullable<Awaited<R
               <div><dt>Nama Acara</dt><dd>{detail.activityName}</dd></div>
               <div><dt>Jenis Acara</dt><dd>{detail.activityType}</dd></div>
               <div><dt>Jumlah Peserta</dt><dd>{detail.participantCount} orang</dd></div>
-              <div><dt>Peralatan Tambahan</dt><dd>{detail.additionalEquipment}</dd></div>
               <div className={styles.fullWidth}><dt>Deskripsi Kegiatan</dt><dd className={styles.note}>{detail.activityPurpose}</dd></div>
             </dl>
           </section>

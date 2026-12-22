@@ -10,7 +10,6 @@ export default function UlasanForm({ item }: { item: ProfileBooking }) {
   const [message, setMessage] = useState("");
   const review = item.ulasan;
   if (item.peminjaman.status !== "selesai") return null;
-  if (review && !review.tampil) return <p>Ulasan disembunyikan oleh moderator.</p>;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,15 +25,16 @@ export default function UlasanForm({ item }: { item: ProfileBooking }) {
   }
 
   return <form onSubmit={submit} className={styles.reviewForm} aria-label="Penilaian dan ulasan">
-    <h3>{review ? "Ubah ulasan" : "Tulis ulasan"}</h3>
+    <h3>{review?.tampil ? "Ubah ulasan" : "Tulis ulasan"}</h3>
+    {review && !review.tampil && <p>Ada ulasan lama yang disembunyikan moderator pada booking ini. Kiriman Anda akan menggantinya dan tetap menunggu tinjauan Admin.</p>}
     <label>Rating
-      <select name="rating" required defaultValue={review?.rating ?? ""}>
+      <select name="rating" required defaultValue={review?.tampil ? review.rating : ""}>
         <option value="" disabled>Pilih rating</option>
         {[5, 4, 3, 2, 1].map(value => <option key={value} value={value}>{value} dari 5</option>)}
       </select>
     </label>
     <label>Komentar (opsional)
-      <textarea name="komentar" maxLength={1000} rows={3} defaultValue={review?.komentar ?? ""} />
+      <textarea name="komentar" maxLength={1000} rows={3} defaultValue={review?.tampil ? review.komentar ?? "" : ""} />
     </label>
     {message && <p role="status">{message}</p>}
     <Button type="submit" variant="ghost" disabled={busy}>Simpan ulasan</Button>

@@ -9,6 +9,7 @@ import Calendar from "../../../../../../components/(User)/Calendar";
 import TimeSlots from "../../../../../../components/(User)/TimeSlots";
 import ReviewSection from "../../../../../../components/(User)/ReviewSection";
 import { getFasilitasBySlug } from "@/lib/data/fasilitas";
+import { getPeminjamanUntukUlasan } from "@/lib/data/peminjaman";
 import { hariIniWIB, tambahHari, waktuWIB } from "@/lib/waktu";
 import { getPengaturan } from "@/lib/data/pengaturan";
 import { getAturanPeminjaman } from "@/lib/data/aturan-peminjaman";
@@ -28,6 +29,7 @@ async function DetailFasilitas({ params }: PageProps) {
     getFasilitasBySlug(slug), getPengaturan(), getAturanPeminjaman(prisma),
   ]);
   if (!detail) notFound();
+  const reviewBookingId = await getPeminjamanUntukUlasan(Number(detail.fasilitas.id));
   const now = new Date();
   const today = hariIniWIB(now);
   const minBookingDate = tambahHari(today, rules.min_pengajuan_hari_sebelum);
@@ -106,7 +108,9 @@ async function DetailFasilitas({ params }: PageProps) {
           </div>
         </BookingStateProvider>
 
-        <ReviewSection count={fasilitas.jumlah_ulasan} distribution={detail.rating_distribution} rating={rating} reviews={detail.ulasan} />
+        <ReviewSection count={fasilitas.jumlah_ulasan} distribution={detail.rating_distribution} rating={rating} reviews={detail.ulasan}
+          reviewBookingId={reviewBookingId?.id ?? null} existingReview={reviewBookingId?.ulasan ?? null}
+          reviewBlocked={reviewBookingId?.blocked ?? false} />
         <Link className={styles.backLink} href="/tempat"><ArrowLeft aria-hidden="true" size={16} />Kembali ke daftar tempat</Link>
       </div>
     </div>

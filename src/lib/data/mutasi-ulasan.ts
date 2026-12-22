@@ -29,8 +29,10 @@ async function simpanUlasan(penggunaId: number, input: unknown, edit: boolean): 
     });
     if (!booking) return forbidden;
     await kunciFasilitas(tx, booking.fasilitasId);
-    const existing = await tx.ulasan.findUnique({ where: { peminjamanId }, select: { id: true, isVisible: true } });
-    if (edit && !existing?.isVisible) return { ok: false, message: "Ulasan ini tidak dapat diedit." };
+    const existing = await tx.ulasan.findUnique({ where: { peminjamanId }, select: { id: true, penggunaId: true, isVisible: true } });
+    if (existing && existing.penggunaId !== penggunaId)
+      return { ok: false, message: "Ulasan yang terhubung bukan milik akun Anda. Minta Admin memeriksa data peminjaman." };
+    if (edit && !existing) return { ok: false, message: "Ulasan yang ingin diubah tidak ditemukan." };
     if (!edit && existing) return { ok: false, message: "Peminjaman ini sudah memiliki ulasan." };
     if (existing) await tx.ulasan.update({ where: { id: existing.id }, data: { rating, komentar } });
     else await tx.ulasan.create({ data: { peminjamanId, penggunaId, fasilitasId: booking.fasilitasId, rating, komentar } });

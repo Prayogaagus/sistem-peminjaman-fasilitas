@@ -74,6 +74,172 @@
     font-weight: 600;
 }
 
+.field textarea {
+    width: 100%;
+    min-height: 96px;
+    padding: 11px 12px;
+    box-sizing: border-box;
+    border: 1px solid var(--pkp-border-strong);
+    border-radius: var(--pkp-r-input);
+    outline: none;
+    background: var(--pkp-surface);
+    color: var(--pkp-text);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.field textarea:focus,
+.form details input:focus-visible,
+.form details summary:focus-visible {
+    border-color: var(--pkp-orange);
+    outline: 2px solid color-mix(in srgb, var(--pkp-orange) 18%, transparent);
+    outline-offset: 1px;
+}
+
+.form details {
+    padding: 13px;
+    border: 1px solid var(--pkp-border);
+    border-radius: var(--pkp-r-card);
+    background: var(--pkp-bg);
+}
+
+.form details summary {
+    position: relative;
+    padding: 2px 24px 2px 0;
+    color: var(--pkp-ink);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    cursor: pointer;
+    list-style: none;
+}
+
+.form details summary::-webkit-details-marker {
+    display: none;
+}
+
+.form details summary::after {
+    content: "+";
+    position: absolute;
+    top: 0;
+    right: 2px;
+    color: var(--pkp-orange-text);
+    font-size: 18px;
+    line-height: 1;
+}
+
+.form details[open] summary::after {
+    content: "−";
+}
+
+.form details[open] summary {
+    margin-bottom: 13px;
+}
+
+.form details > .field {
+    margin-top: 11px;
+}
+
+.form details > label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 11px;
+    padding: 9px;
+    border: 1px solid var(--pkp-border);
+    border-radius: 9px;
+    background: var(--pkp-surface);
+    color: var(--pkp-text);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.form details fieldset {
+    min-width: 0;
+    margin: 12px 0 0;
+    padding: 11px;
+    border: 1px solid var(--pkp-border-strong);
+    border-radius: var(--pkp-r-input);
+    background: var(--pkp-surface);
+}
+
+.form details fieldset legend {
+    padding: 0 5px;
+    color: var(--pkp-ink);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.form details fieldset:first-of-type {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.form details fieldset:first-of-type legend {
+    grid-column: 1 / -1;
+}
+
+.form details fieldset:first-of-type label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid var(--pkp-border);
+    border-radius: 9px;
+    background: var(--pkp-bg);
+    color: var(--pkp-text);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.form details input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    margin: 0;
+    accent-color: var(--pkp-orange);
+}
+
+.form details fieldset:last-of-type > div {
+    display: grid;
+    grid-template-columns: minmax(66px, 1fr) repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 7px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--pkp-border);
+}
+
+.form details fieldset:last-of-type > div:last-child {
+    border-bottom: 0;
+}
+
+.form details fieldset:last-of-type label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--pkp-text);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.form details input[type="time"] {
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding: 0 6px;
+    border: 1px solid var(--pkp-border-strong);
+    border-radius: 8px;
+    background: var(--pkp-surface);
+    color: var(--pkp-text);
+    font: inherit;
+    font-size: 11px;
+}
+
 .field input:not([type="file"]),
 .field select {
     width: 100%;
@@ -226,6 +392,19 @@
 
     .actions {
         gap: 12px;
+    }
+
+    .form details {
+        padding: 10px;
+    }
+
+    .form details fieldset:first-of-type {
+        grid-template-columns: 1fr;
+    }
+
+    .form details fieldset:last-of-type > div {
+        grid-template-columns: minmax(58px, 0.9fr) repeat(2, minmax(0, 1fr));
+        gap: 5px;
     }
 
     .saveButton,

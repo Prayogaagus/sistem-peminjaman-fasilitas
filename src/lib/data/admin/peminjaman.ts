@@ -62,7 +62,7 @@ export async function detailPeminjamanAdmin(kode: string) {
       openingHours: row.fasilitas.jamOperasional.map(x => `${days[x.hari]} ${jamSQL(x.jamBuka)}–${jamSQL(x.jamTutup)}`).join(", ") || "—",
       openingDays: row.fasilitas.jamOperasional.map(x => days[x.hari]).join(", ") || "—",
       hourlyRate: row.hargaPerJam, activityName: row.namaAcara, activityType: row.jenisAcara.nama,
-      activityPurpose: row.deskripsiAcara ?? "—", participantCount: row.jumlahPeserta, additionalEquipment: "—",
+      activityPurpose: row.deskripsiAcara ?? "—", participantCount: row.jumlahPeserta,
       serviceFee: row.biayaLayanan, estimatedCost: row.totalBiaya, submittedAt: row.submittedAt.toISOString() },
   };
 }
@@ -70,10 +70,10 @@ export async function detailPeminjamanAdmin(kode: string) {
 export async function ulasanAdmin(take?: number) {
   await wajibAdmin();
   return (await prisma.ulasan.findMany({ take, orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, rating: true, komentar: true, isVisible: true, createdAt: true, reply: true, peminjaman: { select: { kode: true } },
+    select: { id: true, rating: true, komentar: true, isVisible: true, createdAt: true, peminjaman: { select: { kode: true } },
       pengguna: { select: { namaLengkap: true } }, fasilitas: { select: { nama: true } } },
   })).map(row => ({ id: row.id, name: row.pengguna.namaLengkap, rating: row.rating, isVisible: row.isVisible,
-    comment: row.komentar ?? "", facility: row.fasilitas.nama, date: hariIniWIB(row.createdAt), reply: row.reply ?? "", bookingCode: row.peminjaman.kode }));
+    comment: row.komentar ?? "", facility: row.fasilitas.nama, date: hariIniWIB(row.createdAt), bookingCode: row.peminjaman.kode }));
 }
 
 export async function dashboardAdmin() {
@@ -93,7 +93,3 @@ export async function dashboardAdmin() {
     schedules: schedule.map(row => ({ ...ringkas(row), description: `${row.namaAcara} - ${row.namaPeminjam}` })), reviews };
 }
 
-export async function jawabUlasan(admin: number, id: number, reply: string) {
-  const result = await prisma.ulasan.updateMany({ where: { id }, data: { reply, repliedBy: admin } });
-  return result.count > 0;
-}

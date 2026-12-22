@@ -20,7 +20,9 @@ const statusFilters = [
   "Semua",
   "Menunggu",
   "Disetujui",
+  "Berlangsung",
   "Ditolak",
+  "Dibatalkan",
   "Selesai",
 ] as const;
 

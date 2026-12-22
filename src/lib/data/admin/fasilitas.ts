@@ -17,7 +17,10 @@ const facilitySchema = z.object({
   pricePerHour: z.int().min(0).max(2147483647), capacity: idAdmin, category: idAdmin,
   status: z.enum(["aktif", "nonaktif", "perawatan"]), description: z.string().trim().max(5000),
   photo: z.union([z.file().max(2 * 1024 * 1024).mime(["image/jpeg", "image/png"]), z.null()]),
-  extraPhotos: z.array(z.string().trim().max(500).regex(/^\/(?!\/)[\w %./-]+$/)).max(10),
+  extraPhotos: z.array(z.union([
+    z.string().trim().max(500).regex(/^\/(?!\/)[\w %./-]+$/),
+    z.file().max(2 * 1024 * 1024).mime(["image/jpeg", "image/png"]),
+  ])).max(10),
   removeCover: z.boolean(), amenities: z.array(idAdmin).max(100), rules: z.array(z.string().trim().min(1).max(300)).max(30),
   hours: weekly,
 });
@@ -99,6 +102,19 @@ export async function simpanFasilitas(admin: number, input: unknown) {
     if (x.photo.type === "image/png" ? header !== "89504e470d0a1a0a" : !header.startsWith("ffd8ff"))
       return failed("Isi berkas foto harus berupa JPG atau PNG.");
   }
+  const extraImageData = new Map<File, Uint8Array<ArrayBuffer>>();
+  for (const photo of x.extraPhotos) {
+    if (typeof photo === "string") continue;
+    const source = await photo.arrayBuffer();
+    const data = new Uint8Array(new ArrayBuffer(source.byteLength));
+    data.set(new Uint8Array(source));
+    const header = Buffer.from(data.subarray(0, 8)).toString("hex");
+    if (photo.type === "image/png" ? header !== "89504e470d0a1a0a" : !header.startsWith("ffd8ff"))
+      return failed("Isi setiap foto tambahan harus berupa JPG atau PNG.");
+    extraImageData.set(photo, data);
+  }
+  const extraUrls = x.extraPhotos.filter((photo): photo is string => typeof photo === "string");
+  const uploadedPhotos = x.extraPhotos.filter((photo): photo is File => photo instanceof File);
   const base = x.name.normalize("NFKD").replace(/\p{Mark}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 150) || "fasilitas";
   try {
     return await prisma.$transaction(async tx => {
@@ -127,14 +143,21 @@ export async function simpanFasilitas(admin: number, input: unknown) {
       await tx.aturanFasilitas.createMany({ data: x.rules.map((isi, index) => ({ fasilitasId: id, isi, sortOrder: index + 1 })) });
       const existing = await tx.fotoFasilitas.findMany({ where: { fasilitasId: id }, select: { id: true, url: true, isCover: true } });
       for (const row of existing) {
-        if (row.isCover ? x.removeCover || imageData : !x.extraPhotos.includes(row.url)) {
+        if (row.isCover ? x.removeCover || imageData : !extraUrls.includes(row.url)) {
           await tx.fotoFasilitas.delete({ where: { id: row.id }, select: { id: true } });
         }
       }
-      for (const [index, url] of [...new Set(x.extraPhotos)].entries()) {
+      for (const [index, url] of [...new Set(extraUrls)].entries()) {
         const row = existing.find(result => !result.isCover && result.url === url);
         if (row) await tx.fotoFasilitas.update({ where: { id: row.id }, data: { sortOrder: index + 1 }, select: { id: true } });
         else await tx.fotoFasilitas.create({ data: { fasilitasId: id, url, sortOrder: index + 1 }, select: { id: true } });
+      }
+      for (const [index, photo] of uploadedPhotos.entries()) {
+        const key = randomUUID();
+        await tx.fotoFasilitas.create({ data: {
+          fasilitasId: id, url: `/api/foto-fasilitas/${key}`, altText: `${x.name} - foto tambahan ${index + 1}`,
+          sortOrder: extraUrls.length + index + 1, imageData: extraImageData.get(photo), contentType: photo.type,
+        }, select: { id: true } });
       }
       if (imageData && x.photo) await tx.fotoFasilitas.create({ data: { fasilitasId: id, url: `/api/foto-fasilitas/${randomUUID()}`,
         altText: x.name, isCover: true, imageData, contentType: x.photo.type }, select: { id: true } });

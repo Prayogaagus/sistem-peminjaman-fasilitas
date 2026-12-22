@@ -29,9 +29,13 @@ export const readHours = (form: FormData) => days.map((_, index) => {
 
 export function readFacilityFields(form: FormData) {
   const lines = (name: string) => String(form.get(name) ?? "").split("\n").map(x => x.trim()).filter(Boolean);
+  const extraPhotos = [
+    ...lines("existing-extra-photos"),
+    ...form.getAll("extra-photos").filter((value): value is File => value instanceof File && value.size > 0),
+  ];
   return { category: Number(form.get("category")), status: String(form.get("venue-status")),
     description: String(form.get("description") ?? ""), amenities: form.getAll("amenities").map(Number),
-    rules: lines("rules"), extraPhotos: lines("extra-photos"), hours: readHours(form), removeCover: form.has("remove-cover") };
+    rules: lines("rules"), extraPhotos, hours: readHours(form), removeCover: form.has("remove-cover") };
 }
 
 export default function FacilityFields({ options, current, fieldClass }: {
@@ -55,9 +59,12 @@ export default function FacilityFields({ options, current, fieldClass }: {
       <details>
         <summary>Deskripsi, foto tambahan, sarana, aturan, dan jam operasional</summary>
         <div className={fieldClass}><label>Deskripsi <textarea name="description" maxLength={5000} defaultValue={current?.description} /></label></div>
-        <div className={fieldClass}><label>Foto tambahan (satu path lokal per baris)
-          <textarea name="extra-photos" defaultValue={current?.extraPhotos.join("\n")} />
-        </label></div>
+        <div className={fieldClass}>
+          <label htmlFor="extra-facility-photos">Foto tambahan (JPG/PNG, maksimal 2 MB per foto)</label>
+          {current?.extraPhotos.map(url => <input key={url} type="hidden" name="existing-extra-photos" value={url} />)}
+          <input id="extra-facility-photos" type="file" name="extra-photos" accept="image/jpeg,image/png" multiple />
+          <small>Pilih hingga {Math.max(0, 10 - (current?.extraPhotos.length ?? 0))} foto tambahan.</small>
+        </div>
         {current?.image && <label><input type="checkbox" name="remove-cover" /> Hapus foto sampul</label>}
         <fieldset>
           <legend>Sarana</legend>

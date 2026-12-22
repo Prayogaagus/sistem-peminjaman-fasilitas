@@ -594,7 +594,7 @@ export default function KelolaFasilitas({ facilities, options }: Awaited<ReturnT
                             />
                         </div>
 
-                        {selectedFacility && <FacilityFields key={selectedId} options={options} current={selectedFacility} fieldClass={styles.field} />}
+                        {selectedFacility && <FacilityFields key={selectedId} options={options} current={selectedFacility} fieldClass={styles.formGroup} />}
                         <div className={styles.formActions}>
                             <button
                                 type="submit"

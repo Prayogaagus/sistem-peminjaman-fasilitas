@@ -1,5 +1,3 @@
-export type ReviewStatus = "pending" | "replied";
-
 export type Review = {
   id: number;
   borrower: string;
@@ -8,6 +6,4 @@ export type Review = {
   rating: number;
   comment: string;
   date: string;
-  status: ReviewStatus;
-  reply: string;
 };

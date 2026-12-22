@@ -32,6 +32,8 @@ export async function simpanUlasan(peminjamanId: number, rating: number, komenta
     revalidatePath("/beranda");
     revalidatePath("/tempat");
     revalidatePath("/tempat/" + result.slug);
+    revalidatePath("/Admin/EvaluasiPeminjaman");
+    revalidatePath("/Admin");
   }
   return result;
 }
