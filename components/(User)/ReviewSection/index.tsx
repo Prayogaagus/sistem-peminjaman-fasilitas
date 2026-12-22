@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useCallback, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Star } from "lucide-react";
+import { Info, Star } from "lucide-react";
 import Button from "../Button";
 import ReviewCard from "../ReviewCard";
+import ReviewModal from "../ReviewModal";
 import { simpanUlasan } from "@/app/(Dashboard)/(User)/profil/actions";
 import type { RatingDistributionRow, UlasanDetail } from "@/types/venue";
 import styles from "./ReviewSection.module.css";
@@ -25,6 +26,7 @@ export default function ReviewSection({ rating, count, distribution, reviews, re
   const [writing, setWriting] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, startTransition] = useTransition();
+  const closeReview = useCallback(() => { setWriting(false); setMessage(""); }, []);
   const visibleReviews = filter === "semua" ? reviews : reviews.filter((review) => review.rating === filter);
   const maxCount = Math.max(1, ...distribution.map((item) => item.jumlah));
 
@@ -53,25 +55,18 @@ export default function ReviewSection({ rating, count, distribution, reviews, re
           <h2 id="reviews-title">Penilaian &amp; Ulasan</h2>
           <p>Pendapat pengunjung yang pernah meminjam tempat ini.</p>
         </div>
-        {reviewBookingId && !reviewBlocked ? <Button type="button" onClick={() => { setWriting(value => !value); setMessage(""); }}>
-          {writing ? "Tutup Form" : existingReview?.terlihat ? "Ubah Penilaian & Ulasan" : "Tulis Penilaian & Ulasan"}
+        {reviewBookingId && !reviewBlocked ? <Button type="button" aria-haspopup="dialog" onClick={() => { setWriting(true); setMessage(""); }}>
+          {existingReview?.terlihat ? "Ubah Penilaian & Ulasan" : "Tulis Penilaian & Ulasan"}
         </Button> : null}
       </div>
       {existingReview && !existingReview.terlihat ? <p className={styles.reviewHint}>Ada ulasan lama yang disembunyikan moderator pada booking ini. Kiriman Anda akan menggantinya dan tetap menunggu tinjauan Admin.</p> : null}
       {reviewBlocked ? <p className={styles.reviewHint}>Booking selesai Anda sudah terhubung dengan ulasan akun lain. Admin perlu memeriksa relasi datanya sebelum ulasan baru dapat dikirim.</p> : null}
-      {!reviewBookingId ? <p className={styles.reviewHint}>Form tersedia setelah Anda memiliki peminjaman selesai.</p> : null}
+      {!reviewBookingId ? <p className={styles.availabilityHint}>
+        <Info aria-hidden="true" size={18} strokeWidth={1.8}/>
+        <span>Form tersedia setelah Anda memiliki peminjaman selesai.</span>
+      </p> : null}
       {message && !writing ? <p className={styles.reviewMessage} role="status">{message}</p> : null}
-      {writing && reviewBookingId ? <form className={styles.reviewForm} onSubmit={submitReview}>
-        <label htmlFor="venue-review-rating">Rating</label>
-        <select id="venue-review-rating" name="rating" required defaultValue={existingReview?.terlihat ? existingReview.rating : ""}>
-          <option value="" disabled>Pilih rating</option>
-          {[5, 4, 3, 2, 1].map(value => <option key={value} value={value}>{value} dari 5</option>)}
-        </select>
-        <label htmlFor="venue-review-comment">Ulasan (opsional)</label>
-        <textarea id="venue-review-comment" name="komentar" maxLength={1000} rows={4} defaultValue={existingReview?.terlihat ? existingReview.komentar ?? "" : ""} placeholder="Ceritakan pengalaman Anda menggunakan fasilitas ini." />
-        {message ? <p className={styles.reviewMessage} role="status">{message}</p> : null}
-        <Button type="submit" disabled={busy}>{busy ? "Mengirim…" : "Kirim Ulasan"}</Button>
-      </form> : null}
+      {writing && reviewBookingId ? <ReviewModal onClose={closeReview} onSubmit={submitReview} busy={busy} message={message} existingReview={existingReview?.terlihat ? existingReview : null} /> : null}
 
       <div className={styles.summary}>
         <div className={styles.score}>

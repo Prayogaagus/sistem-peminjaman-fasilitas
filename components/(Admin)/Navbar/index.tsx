@@ -13,6 +13,7 @@ const menuItems = [
     { name: "Jadwal Fasilitas", href: "/Admin/JadwalFasilitas" },
     { name: "Data Peminjaman", href: "/Admin/DataPeminjaman" },
     { name: "Evaluasi", href: "/Admin/EvaluasiPeminjaman" },
+    { name: "Pengaturan", href: "/Admin/PengaturanBantuan" },
 ];
 
 export default function Navbar() {
@@ -67,7 +68,7 @@ export default function Navbar() {
                                 href={item.href}
                                 className={`${styles.navLink} ${
                                     active ? styles.active : ""
-                                } ${bookingDetailActive ? styles.bookingDetailActive : ""}`}
+                                } ${bookingDetailActive ? styles.bookingDetailActive : ""} ${active && item.href === "/Admin/PengaturanBantuan" ? styles.settingsActive : ""}`}
                                 aria-current={active ? "page" : undefined}
                             >
                                 {item.name}

@@ -75,6 +75,15 @@ export async function getFasilitasList(filter: FasilitasFilter = {}): Promise<Fa
   return { items: rows.map(item), total, page, pageCount, categories, amenities: amenities.map(saranaDTO) };
 }
 
+export async function getFasilitasBeranda() {
+  const rows = await prisma.fasilitas.findMany({
+    select,
+    where: { status: "aktif" },
+    orderBy: [...sorts.populer, { id: "asc" }],
+  });
+  return rows.map(item);
+}
+
 const schedule = {
   jamOperasional: { select: { hari: true, isOpen: true, jamBuka: true, jamTutup: true }, orderBy: { hari: "asc" } },
   jadwalDitutup: { select: { startAt: true, endAt: true } },

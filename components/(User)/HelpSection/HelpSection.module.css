@@ -2,9 +2,6 @@
 .content { position: relative; z-index: 1; width: min(100%, var(--pkp-container)); margin-inline: auto; }
 .content > div:first-child { max-width: 640px; }
 .content h2 { max-width: 640px; }
-.blob { top: 10px; right: -165px; }
-.blobAccent { top: 260px; right: 32px; }
-.splat { top: 44px; left: min(54%, 688px); }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; gap: 24px; margin-top: 48px; }
 .chatCard { position: relative; z-index: 1; display: flex; min-height: 278px; flex-direction: column; align-items: flex-start; border: 1px solid var(--pkp-border); border-radius: var(--pkp-r-card); background: var(--pkp-surface); padding: 28px; box-shadow: var(--pkp-shadow); }
 .chatIcon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 12px; background: var(--pkp-orange-soft); color: var(--pkp-orange); }
@@ -17,4 +14,4 @@
 .reply { display: inline-flex; align-items: center; gap: 5px; color: var(--pkp-muted); font-size: 11px; }
 @media (max-width: 1199px) { .section { --pkp-gutter: 48px; } }
 @media (max-width: 1023px) { .section { --pkp-gutter: 32px; } }
-@media (max-width: 639px) { .section { --pkp-gutter: 20px; padding-top: 56px; padding-bottom: 72px; } .grid { grid-template-columns: 1fr; gap: 16px; margin-top: 32px; } .chatCard { min-height: 0; padding: 22px; } .actions { flex-direction: column; align-items: stretch; width: 100%; } .actions > a { width: 100%; } .reply { justify-content: center; } .blob { right: -210px; } .blobAccent { right: 10px; } }
+@media (max-width: 639px) { .section { --pkp-gutter: 20px; padding-top: 56px; padding-bottom: 72px; } .grid { grid-template-columns: 1fr; gap: 16px; margin-top: 32px; } .chatCard { min-height: 0; padding: 22px; } .actions { flex-direction: column; align-items: stretch; width: 100%; } .actions > a { width: 100%; } .reply { justify-content: center; } }

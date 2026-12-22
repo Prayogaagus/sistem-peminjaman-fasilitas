@@ -301,3 +301,9 @@
         padding: 3px 5px;
     }
 }
+
+.navLink.active.settingsActive {
+    background: var(--pkp-orange-text);
+    color: var(--pkp-surface);
+    box-shadow: none;
+}

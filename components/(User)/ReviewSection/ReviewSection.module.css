@@ -1,13 +1,24 @@
 .section { border: 1px solid var(--pkp-border); border-radius: var(--pkp-r-panel); background: var(--pkp-surface); padding: 40px; }
 .heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-.heading h2 { margin: 0 0 4px; color: var(--pkp-ink); font-family: var(--font-heading), sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; }
-.heading p { margin: 0; color: var(--pkp-muted); font-size: 14px; }
+.heading h2 { margin: 0 0 8px; color: var(--pkp-ink); font-family: var(--font-heading), sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; }
+.heading p { margin: 0; color: var(--pkp-muted); font-size: 15px; line-height: 1.6; }
+.availabilityHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  border: 1px solid var(--pkp-border-strong);
+  border-radius: var(--pkp-r-input);
+  background: var(--pkp-orange-soft);
+  color: var(--pkp-orange-dark);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.availabilityHint svg { flex: 0 0 auto; margin-top: 1px; color: var(--pkp-orange-text); }
 .reviewHint { margin: 12px 0 0; color: var(--pkp-muted); font-size: 13px; }
-.reviewForm { display: grid; gap: 10px; margin-top: 20px; padding: 20px; border: 1px solid var(--pkp-border); border-radius: var(--pkp-r-card); background: var(--pkp-bg); }
-.reviewForm label { color: var(--pkp-text); font-size: 14px; font-weight: 500; }
-.reviewForm select, .reviewForm textarea { width: 100%; border: 1px solid var(--pkp-border-strong); border-radius: var(--pkp-r-input); background: var(--pkp-surface); padding: 12px 14px; color: var(--pkp-ink); font: inherit; }
-.reviewForm select:focus-visible, .reviewForm textarea:focus-visible { outline: 2px solid var(--pkp-orange); outline-offset: 2px; }
-.reviewForm textarea { min-height: 110px; resize: vertical; }
 .reviewMessage { margin: 2px 0; color: var(--pkp-muted); font-size: 13px; }
 .heading > a { min-height: 40px; padding: 10px 18px; font-size: 13px; }
 .summary { display: flex; align-items: center; gap: 48px; margin-top: 24px; }

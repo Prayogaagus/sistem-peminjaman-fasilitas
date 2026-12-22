@@ -6,12 +6,9 @@ import Image from "next/image";
 import BookingRow from "../../../../../components/(User)/BookingRow";
 import Button from "../../../../../components/(User)/Button";
 import Blob from "../../../../../components/(User)/Decor/Blob";
-import Splat from "../../../../../components/(User)/Decor/Splat";
-import TitleBrush from "../../../../../components/(User)/Decor/TitleBrush";
-import WaveDivider from "../../../../../components/(User)/Decor/WaveDivider";
 import HelpSection from "../../../../../components/(User)/HelpSection";
 import SectionHeading from "../../../../../components/(User)/SectionHeading";
-import VenueCard from "../../../../../components/(User)/VenueCard";
+import VenueCarousel from "../../../../../components/(User)/VenueCarousel";
 import type { BookingStatus } from "../../../../../components/(User)/StatusPill";
 import styles from "./page.module.css";
 
@@ -28,15 +25,10 @@ export default function Beranda({ venues, bookings, faq, settings }: Props) {
   const [activeFilter, setActiveFilter] = useState<BookingStatus | "semua">(
     "semua",
   );
-  const [activeSlide, setActiveSlide] = useState(0);
   const visibleBookings =
     activeFilter === "semua"
       ? bookings
       : bookings.filter((booking) => booking.status === activeFilter);
-  const orderedVenues = [
-    ...venues.slice(activeSlide),
-    ...venues.slice(0, activeSlide),
-  ];
 
   return (
     <div className={styles.home}>
@@ -108,10 +100,6 @@ export default function Beranda({ venues, bookings, faq, settings }: Props) {
         className={styles.venues}
         id="tempat"
       >
-        <Blob className={styles.venuesBlob} />
-        <Blob className={styles.venuesBlobAccent} variant="peach" />
-        <Splat className={styles.venuesSplat} />
-        <TitleBrush className={styles.venuesBrush} />
         <div className={styles.sectionInner}>
           <div className={styles.venuesHeading}>
             <SectionHeading
@@ -128,30 +116,7 @@ export default function Beranda({ venues, bookings, faq, settings }: Props) {
               Lihat semua →
             </Button>
           </div>
-          <div aria-label="Pilihan fasilitas" className={styles.venueGrid}>
-            {orderedVenues.map((venue, index) => (
-              <VenueCard
-                key={`${venue.id}-${index}`}
-                venue={venue}
-                rating={venue.rating_rata}
-              />
-            ))}
-          </div>
-          <nav
-            aria-label="Slide pilihan tempat"
-            className={styles.slideIndicator}
-          >
-            {venues.map((venue, index) => (
-              <button
-                aria-label={`Tampilkan slide tempat ${index + 1}`}
-                aria-current={activeSlide === index ? "true" : undefined}
-                className={`${styles.slideDot} ${activeSlide === index ? styles.slideActive : ""}`}
-                key={venue.id}
-                onClick={() => setActiveSlide(index)}
-                type="button"
-              />
-            ))}
-          </nav>
+          <VenueCarousel venues={venues} />
         </div>
       </section>
 
@@ -160,10 +125,6 @@ export default function Beranda({ venues, bookings, faq, settings }: Props) {
         className={styles.bookings}
         id="peminjaman"
       >
-        <Blob className={styles.bookingsBlob} />
-        <Blob className={styles.bookingsBlobAccent} variant="peach" />
-        <Splat className={styles.bookingsSplat} mirrored />
-        <TitleBrush className={styles.bookingsBrush} />
         <div className={styles.sectionInner}>
           <div className={styles.bookingHeading}>
             <SectionHeading
@@ -201,9 +162,6 @@ export default function Beranda({ venues, bookings, faq, settings }: Props) {
         </div>
       </section>
 
-      <div className={styles.waveWrap}>
-        <WaveDivider />
-      </div>
       <HelpSection
         faq={faq} settings={settings}
       />

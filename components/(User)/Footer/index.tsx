@@ -31,6 +31,7 @@ export default function Footer({ settings }: { settings: Record<string,string> }
 
         <div className={styles.column}>
           <h2 className={styles.columnTitle}>Hubungi Kami</h2>
+          {settings.nama_kantor && <p>{settings.nama_kantor}</p>}
           {settings.kontak_alamat && <p>{settings.kontak_alamat}</p>}
           {settings.kontak_telepon && <p>{settings.kontak_telepon}</p>}
           {settings.kontak_email && <p>{settings.kontak_email}</p>}

@@ -1,24 +1,17 @@
 import { Clock3, MessageCircle } from "lucide-react";
+import { bantuanDariPengaturan, tautanBantuan } from "@/lib/bantuan-settings";
 import type { FaqRow } from "@/types/venue";
 import Button from "../Button";
 import FaqAccordion from "../FaqAccordion";
 import SectionHeading from "../SectionHeading";
-import Blob from "../Decor/Blob";
-import Splat from "../Decor/Splat";
 import styles from "./HelpSection.module.css";
 
 type HelpSectionProps = { faq: FaqRow[]; settings: Record<string,string> };
 
 export default function HelpSection({ faq, settings }: HelpSectionProps) {
-  const whatsappNumber = (settings.kontak_telepon ?? "").replace(/\D/g, "").replace(/^0/, "62");
-  const whatsappHref = whatsappNumber
-    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Halo Admin, saya ingin bertanya tentang peminjaman fasilitas.")}`
-    : undefined;
+  const whatsappHref = tautanBantuan(bantuanDariPengaturan(settings));
   return (
     <section aria-labelledby="help-title" className={styles.section} id="bantuan">
-      <Blob className={styles.blob} />
-      <Blob className={styles.blobAccent} variant="peach" />
-      <Splat className={styles.splat} mirrored />
 
       <div className={styles.content}>
         <SectionHeading
@@ -36,7 +29,7 @@ export default function HelpSection({ faq, settings }: HelpSectionProps) {
               <span>Jam layanan · {settings.jam_bantuan_mulai}–{settings.jam_bantuan_selesai} WIB</span>
             </div>
             <div className={styles.actions}>
-              <Button href={whatsappHref} disabled={!whatsappHref}>
+              <Button href={whatsappHref ?? undefined} disabled={!whatsappHref}>
                 <MessageCircle aria-hidden="true" size={15} strokeWidth={1.8} />
                 Chat dengan Admin
               </Button>

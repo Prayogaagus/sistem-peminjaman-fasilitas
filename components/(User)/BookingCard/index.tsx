@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { CalendarDays, Clock3, MessageCircle, MoveRight } from "lucide-react";
 import Button from "../Button";
+import { bantuanDariPengaturan, tautanBantuan } from "@/lib/bantuan-settings";
 import type { FasilitasRow, JamOperasionalRow, JadwalDitutupRow, SlotPeminjamanRow } from "@/types/venue";
 import { hariISO, jamDitutup, batasJam, waktuWIB } from "@/lib/waktu";
 import styles from "./BookingCard.module.css";
@@ -221,6 +222,7 @@ export default function BookingCard({ fasilitas, biayaLayanan, minDate, settings
   const total = subtotal + service;
   const dateIsBookable = selectedDate >= minDate;
   const valid = dateIsBookable && duration >= 1 && isRangeAvailable(startHour, endHour);
+  const whatsappHref = tautanBantuan(bantuanDariPengaturan(settings));
   const earliestDateLabel = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "UTC" })
     .format(new Date(`${minDate}T00:00:00Z`));
   const query = new URLSearchParams({
@@ -304,10 +306,17 @@ export default function BookingCard({ fasilitas, biayaLayanan, minDate, settings
         <button className={styles.submit} disabled type="button">Ajukan Peminjaman</button>
       )}
       {settings.sla_proses_hari_kerja ? <p className={styles.processing}>Permohonan diproses admin maksimal {settings.sla_proses_hari_kerja} hari kerja.</p> : null}
-      <a className={styles.help} href="/beranda#bantuan">
-        <span className={styles.helpIcon}><MessageCircle aria-hidden="true" size={16} strokeWidth={1.8} /></span>
-        <span><strong>Butuh bantuan?</strong><small>Chat dengan admin · {settings.jam_bantuan_mulai}–{settings.jam_bantuan_selesai}</small></span>
-      </a>
+      {whatsappHref ? (
+        <a className={styles.help} href={whatsappHref} target="_blank" rel="noopener noreferrer">
+          <span className={styles.helpIcon}><MessageCircle aria-hidden="true" size={16} strokeWidth={1.8} /></span>
+          <span><strong>Butuh bantuan?</strong><small>Chat dengan admin · {settings.jam_bantuan_mulai}–{settings.jam_bantuan_selesai}</small></span>
+        </a>
+      ) : (
+        <div className={styles.help} aria-disabled="true">
+          <span className={styles.helpIcon}><MessageCircle aria-hidden="true" size={16} strokeWidth={1.8} /></span>
+          <span><strong>Butuh bantuan?</strong><small>WhatsApp admin belum tersedia</small></span>
+        </div>
+      )}
     </aside>
   );
 }

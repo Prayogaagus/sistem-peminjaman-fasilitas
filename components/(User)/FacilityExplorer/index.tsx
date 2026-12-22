@@ -2,8 +2,6 @@
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { SearchX } from "lucide-react";
-import Blob from "../Decor/Blob";
-import Splat from "../Decor/Splat";
 import VenueCard from "../VenueCard";
 import SearchBar from "../SearchBar";
 import CategoryChips from "../CategoryChips";
@@ -18,7 +16,7 @@ type Props={items:FacilityListItem[];total:number;page:number;pageCount:number;c
 export default function FacilityExplorer({items,total,page,pageCount,categories,amenities,today}:Props){
  const params=useSearchParams();const query=params.toString();const start=total===0?0:(page-1)*12+1;const end=Math.min(page*12,total);
  return <>
-  <section className={styles.pageHead} aria-labelledby="all-venues-title"><Blob className={styles.orangeBlob}/><Blob className={styles.peachBlob} variant="peach"/><Splat className={styles.splat}/><div className={styles.headInner}>
+  <section className={styles.pageHead} aria-labelledby="all-venues-title"><div className={styles.headInner}>
    <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/beranda">Beranda</Link><span aria-hidden="true">›</span><span aria-current="page">Tempat</span></nav>
    <div className={styles.titleArea}><div><p className={styles.eyebrow}>Semua tempat</p><h1 id="all-venues-title">Jelajahi semua <span>tempat</span></h1><p className={styles.subtitle}>Temukan venue yang sesuai untuk acara Anda di Pangkalpinang.</p></div></div>
    <SearchBar key={params.get("q")??""}/>
