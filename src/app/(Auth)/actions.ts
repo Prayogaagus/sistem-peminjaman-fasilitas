@@ -17,7 +17,7 @@ const maxBcryptLength = (value: string) => Buffer.byteLength(value) <= 72;
 const passwordSchema = z.string().min(1).refine(maxBcryptLength);
 const read = (form: FormData, name: string) => String(form.get(name) ?? "");
 const unavailable = "Layanan akun sedang tidak tersedia. Coba lagi sebentar.";
-const invalidLogin = { message: "Email atau kata sandi salah" };
+const invalidLogin = { errors: { password: "Email atau kata sandi salah. Periksa kembali lalu coba lagi." } };
 // A cost-12 dummy hash keeps the same verification path for unknown accounts.
 const dummyHash = bcrypt.hashSync("akun-tidak-ada", 12);
 const accountSelect = { id: true, role: true, updatedAt: true } as const;
@@ -71,6 +71,12 @@ export async function daftarAction(_state: State, form: FormData): Promise<State
   authSecret();
   const { nama_lengkap, email, no_hp, instansi, password } = parsed.data;
   try {
+    const existingAccounts = await prisma.pengguna.findMany({ select: { passwordHash: true } });
+    for (const account of existingAccounts) {
+      if (await bcrypt.compare(password, account.passwordHash)) {
+        return { errors: { password: "Kata sandi sudah digunakan. Buat kata sandi yang berbeda." }, values };
+      }
+    }
     const user = await prisma.pengguna.create({ data: {
       namaLengkap: nama_lengkap, email, noHp: no_hp, instansi: instansi || null, role: "peminjam",
       passwordHash: await bcrypt.hash(password, 12), lastLoginAt: new Date(),
