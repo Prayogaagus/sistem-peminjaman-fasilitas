@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { Printer } from "lucide-react";
 import Modal from "../Modal";
 import Button from "../Button";
@@ -13,7 +14,7 @@ export default function ReceiptModal({ item, onClose }: Props) {
   if (!receipt) return null;
   return <Modal titleId="receipt-title" onClose={onClose} width={560} className={`${styles.modal} pkp-print-modal`}>
     <article className={styles.receipt}>
-      <header className={styles.header}><div className={styles.brand}><span className={styles.logo}>P</span><span><b>PKP<span>Venue</span></b><small>Pangkalpinang</small></span></div><div className={styles.receiptNo}><strong id="receipt-title">STRUK PEMINJAMAN</strong><span>{receipt.nomor_struk}</span></div></header>
+      <header className={styles.header}><div className={styles.brand}><span className={styles.logo}><Image src="/assets/Logo%20Pemkot.png" alt="Logo Pemerintah Kota Pangkalpinang" width={40} height={40} priority/></span><span><b>PKP<span>Venue</span></b><small>Pangkalpinang</small></span></div><div className={styles.receiptNo}><strong id="receipt-title">STRUK PEMINJAMAN</strong><span>{receipt.nomor_struk}</span></div></header>
       <div className={styles.body}><div className={styles.total}><div><small>Total pembayaran</small><strong>{money(receipt.total)}</strong></div><StatusPill status={b.status}/></div>
         <div className={styles.meta}><p><small>Peminjam</small><strong>{b.nama_peminjam}</strong>{b.instansi && <span>{b.instansi}</span>}</p><p><small>Tanggal terbit</small><strong>{date(receipt.tanggal_terbit.slice(0,10))}</strong></p></div>
         <section className={styles.event}><h3>Informasi acara</h3><dl><dt>Kode peminjaman</dt><dd>{b.kode}</dd><dt>Acara</dt><dd>{b.nama_acara}</dd><dt>Tempat</dt><dd>{item.fasilitas.nama}<small>{item.fasilitas.alamat}</small></dd><dt>Tanggal</dt><dd>{date(b.tanggal)}</dd><dt>Waktu</dt><dd>{b.jam_mulai.slice(0,5)}–{b.jam_selesai.slice(0,5)} ({b.durasi_jam} jam)</dd></dl></section>

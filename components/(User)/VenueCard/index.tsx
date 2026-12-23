@@ -29,7 +29,6 @@ export default function VenueCard({ venue, rating = venue.rating_rata }: VenueCa
           <span className={styles.rating}><Star size={14} aria-hidden="true"/> {Number(rating).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
         </div>
         <div className={styles.nameBlock}>
-          <p className={styles.location}>{venue.label_lokasi ?? ""}</p>
           <h3 className={styles.name}>{venue.nama}</h3>
         </div>
         <div className={styles.meta}>

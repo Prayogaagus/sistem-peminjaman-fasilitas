@@ -27,7 +27,8 @@ export default function Modal({ titleId, onClose, children, width, className = "
     return () => { document.removeEventListener("keydown", handleKey); document.body.style.overflow = oldOverflow; (returnFocus?.isConnected ? returnFocus : previous)?.focus(); };
   }, [onClose, returnFocus]);
   if (typeof document === "undefined") return null;
-  return createPortal(<div className={styles.overlay} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+  const printRoot = className.includes("pkp-print-modal");
+  return createPortal(<div className={`${styles.overlay} ${printRoot ? "pkp-print-overlay" : ""}`} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div ref={panel} className={`${styles.panel} ${className}`} style={{ "--modal-width": `${width}px` } as React.CSSProperties} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>{children}</div>
   </div>, document.body);
 }
